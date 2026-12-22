@@ -1,0 +1,258 @@
+{
+  "slug": "business",
+  "name": "Scrap To Fortune",
+  "handle": "@ScrapToFortune",
+  "category": "business",
+  "label": "Business Story",
+  "theme": "graphite",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+6%",
+  "hour": 11,
+  "publishHour": 20,
+  "youtubeCategoryId": "27",
+  "credential": "YouTube - Scrap To Fortune",
+  "playlist": "Unlikely Business Stories",
+  "visualMax": 6,
+  "components": [
+    "toon.scene",
+    "story.evolution",
+    "story.journey",
+    "data.bars",
+    "geo.locate"
+  ],
+  "words": "125-150",
+  "about": "tells true stories of companies and products that started as something small, strange or failed",
+  "style": {
+    "persona": "a sharp documentary narrator who loves an unlikely comeback",
+    "rules": [
+      "Talk to the viewer as \"you\" and use contractions, so it sounds spoken.",
+      "Prefer short, active sentences. Every sentence must teach or move the story forward.",
+      "Make one person, decision or mistake the centre of the story.",
+      "Never give investment or money advice, never praise a brand like an advert, and don't state current sales or valuations unless the SOURCE has them with a date."
+    ]
+  },
+  "arc": "STORY ARC (7 to 8 scenes, in this order). One company or product, one turning point.\n1. hook: see HOOKS. It contrasts the humble or strange start with what it became.\n2. the start: who, where, roughly when, and what they REALLY sold at first.\n3. the trouble: what went wrong or was about to end the business. Make the stakes concrete.\n4. the turn: the decision, accident or discovery that changed everything.\n5. how it grew: ONE \"steps\" scene with 3-5 stages from the start to the product people know. Its narration names every stage.\n6. the lesson: what the turning point really was, in one plain sentence. No motivational clichés.\n7. outro.",
+  "reTurn": "\"Then came the accident that saved them\" or \"Here's the decision that changed everything\"",
+  "visualGuide": "- toon.scene is the heart of this channel: use it for the hook and for 2-3 scenes where a PERSON does something the narration describes. Pick the place and person closest to the story, give each action the words where it happens, and vary the shot. The first action starts immediately. If no place or object fits the story, show the thing as an emoji in \"show\" instead of holding a wrong object. Don't use it for abstract scenes.\n- The growth scene should usually be story.evolution: one stage per step the narration names, with an emoji for the real product or material at that stage.\n- story.journey only when something physically moves between places.\n- data.bars only for numbers the narration says.\n- geo.locate when the story moves to another country.",
+  "hashtags": [
+    "BusinessStory",
+    "Brands",
+    "Entrepreneurship"
+  ],
+  "descriptionLine": "Unlikely business stories, told in a minute. Not affiliated with any brand. Subscribe for the next one.",
+  "fallbackOutro": "Every big name started somewhere strange.",
+  "planner": "true, well documented stories of products and companies with an unlikely start, a failure that turned around, or waste that became valuable. No scandals about living people, no investment topics.",
+  "planExample": "Play-Doh | It was sold to clean soot off wallpaper, until the need for that disappeared.",
+  "topics": [
+    {
+      "title": "Play-Doh was a wallpaper cleaner",
+      "wiki": "Play-Doh",
+      "angle": "A cleaning product with no future becomes a toy"
+    },
+    {
+      "title": "The failed glue behind Post-it Notes",
+      "wiki": "Post-it note",
+      "angle": "A weak glue nobody needed finds its use"
+    },
+    {
+      "title": "Bubble wrap was meant to be wallpaper",
+      "wiki": "Bubble wrap",
+      "angle": "A decoration that failed and then protected everything"
+    },
+    {
+      "title": "Nintendo started with playing cards",
+      "wiki": "Nintendo",
+      "angle": "A card maker decades before video games"
+    },
+    {
+      "title": "Toyota started with looms",
+      "wiki": "Toyota",
+      "angle": "A weaving machine business turns to cars"
+    },
+    {
+      "title": "Nokia started with paper",
+      "wiki": "Nokia",
+      "angle": "A paper mill long before phones"
+    },
+    {
+      "title": "Samsung started as a trading company",
+      "wiki": "Samsung",
+      "angle": "Groceries and trade before electronics"
+    },
+    {
+      "title": "LG started with face cream",
+      "wiki": "LG",
+      "angle": "A cosmetics maker that ended up in electronics"
+    },
+    {
+      "title": "Lamborghini started with tractors",
+      "wiki": "Lamborghini",
+      "angle": "A tractor maker enters the sports car world"
+    },
+    {
+      "title": "LEGO started with wooden toys",
+      "wiki": "Lego",
+      "angle": "A carpenter's workshop before the plastic brick"
+    },
+    {
+      "title": "How WD-40 got its name",
+      "wiki": "WD-40",
+      "angle": "A formula that took many attempts"
+    },
+    {
+      "title": "Marmite is made from brewery waste",
+      "wiki": "Marmite",
+      "angle": "Leftover yeast becomes a food"
+    },
+    {
+      "title": "Wrigley's gum was a free gift",
+      "wiki": "Wrigley Company",
+      "angle": "The giveaway became the business"
+    },
+    {
+      "title": "Nutella came from a cocoa shortage",
+      "wiki": "Nutella",
+      "angle": "Stretching scarce cocoa with hazelnuts"
+    },
+    {
+      "title": "Velcro came from a dog walk",
+      "wiki": "Velcro",
+      "angle": "Burrs stuck to fur inspire a fastener"
+    },
+    {
+      "title": "How instant noodles were invented",
+      "wiki": "Instant noodles",
+      "angle": "Making noodles that keep and cook fast"
+    },
+    {
+      "title": "Why a tyre company rates restaurants",
+      "wiki": "Michelin Guide",
+      "angle": "A free guide to make people drive more"
+    },
+    {
+      "title": "The Slinky was an accident",
+      "wiki": "Slinky",
+      "angle": "A falling spring becomes a toy"
+    },
+    {
+      "title": "Super glue was rejected at first",
+      "wiki": "Cyanoacrylate",
+      "angle": "It stuck to everything, which was the problem"
+    },
+    {
+      "title": "Two brothers, two rival shoe brands",
+      "wiki": "Adidas",
+      "angle": "A family split creates two giants"
+    },
+    {
+      "title": "How Tupperware learned to sell",
+      "wiki": "Tupperware",
+      "angle": "A good product that didn't sell in shops"
+    },
+    {
+      "title": "Amul: farmers against a monopoly",
+      "wiki": "Amul",
+      "angle": "Milk producers build their own company"
+    },
+    {
+      "title": "How Parle-G became India's biscuit",
+      "wiki": "Parle-G",
+      "angle": "A simple biscuit for everyone"
+    },
+    {
+      "title": "Royal Enfield's second life in India",
+      "wiki": "Royal Enfield",
+      "angle": "A British motorcycle name survives elsewhere"
+    },
+    {
+      "title": "How IKEA made furniture flat",
+      "wiki": "IKEA",
+      "angle": "A mail-order seller changes how furniture ships"
+    },
+    {
+      "title": "How Red Bull found its recipe",
+      "wiki": "Red Bull",
+      "angle": "An existing drink from Thailand goes global"
+    },
+    {
+      "title": "Twitter grew out of a podcast company",
+      "wiki": "History of Twitter",
+      "angle": "Twitter began as a side project inside Odeo, a struggling podcast company."
+    },
+    {
+      "title": "Android was first made for cameras",
+      "wiki": "Android (operating system)",
+      "angle": "The team first wanted to build software for digital cameras."
+    },
+    {
+      "title": "Nvidia was started at a Denny's",
+      "wiki": "Nvidia",
+      "angle": "Three founders planned the chip company in a roadside diner."
+    },
+    {
+      "title": "Amazon started as an online bookstore",
+      "wiki": "Amazon (company)",
+      "angle": "The company that sells almost everything began in 1994 by selling only books online."
+    },
+    {
+      "title": "Google was first called BackRub",
+      "wiki": "History of Google",
+      "angle": "The search engine began as a student project named BackRub."
+    },
+    {
+      "title": "The Apple I cost $666.66",
+      "wiki": "Apple I",
+      "angle": "Apple's first computer came without a case, keyboard or screen."
+    },
+    {
+      "title": "Discord began as a game company",
+      "wiki": "Discord",
+      "angle": "The team was making a mobile game, and their chat tool turned into the product."
+    },
+    {
+      "title": "Microsoft started with one program for one computer",
+      "wiki": "History of Microsoft",
+      "angle": "Paul Allen saw a new computer on a magazine cover, and two friends rushed to write software for it."
+    },
+    {
+      "title": "Groupon started as a protest website",
+      "wiki": "Groupon",
+      "angle": "A website for group campaigns found that group discounts were what people wanted."
+    },
+    {
+      "title": "Godrej started with locks",
+      "wiki": "Godrej Group",
+      "angle": "Before soap and fridges, the company began in 1897 making locks."
+    },
+    {
+      "title": "Haldiram's started as a small Bikaner shop",
+      "wiki": "Haldiram's",
+      "angle": "A small sweet and snack shop in Bikaner grew into a national brand."
+    },
+    {
+      "title": "Dabur began with a doctor's medicines",
+      "wiki": "Dabur",
+      "angle": "A doctor in Calcutta made Ayurvedic medicines for his patients in 1884."
+    },
+    {
+      "title": "Asian Paints began in a garage",
+      "wiki": "Asian Paints",
+      "angle": "Four friends started a paint company in a Mumbai garage in 1942."
+    },
+    {
+      "title": "Hero Cycles started in Ludhiana",
+      "wiki": "Hero Cycles",
+      "angle": "A family business in Ludhiana became one of the biggest names in bicycles."
+    },
+    {
+      "title": "Nirma was sold door to door by bicycle",
+      "wiki": "Nirma",
+      "angle": "A chemist mixed washing powder at home and sold packets on his bicycle ride to work."
+    },
+    {
+      "title": "Infosys started with 250 dollars",
+      "wiki": "Infosys",
+      "angle": "Seven engineers started it in Pune in 1981 with only 250 dollars."
+    }
+  ]
+}

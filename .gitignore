@@ -1,0 +1,18 @@
+# Secrets: never commit
+.env
+*.local.md
+
+# Dependencies
+node_modules/
+
+# Runtime data: renders, sample videos, approval state. The sound effects are kept
+# (small, rebuilt by scripts/make-sfx.sh); add your own music to data/music/ locally.
+data/*
+!data/sfx/
+
+# Personal output and old copies
+videos-thumbnails/
+/shorts-factory.json
+
+# OS
+.DS_Store

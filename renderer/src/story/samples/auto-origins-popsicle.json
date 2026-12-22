@@ -1,0 +1,493 @@
+{
+ "script": {
+  "title": "An 11-year-old invented the Popsicle by accident",
+  "category": "origins",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+5%",
+  "brand": {
+   "channel": "Accidental Origins",
+   "handle": "@AccidentalOrigins"
+  },
+  "scenes": [
+   {
+    "type": "hook",
+    "heading": "An 11-year-old invented this by forgetting it",
+    "narration": "The ice pop was invented by an eleven-year-old boy. Because he forgot his drink outside.",
+    "icon": "🧊"
+   },
+   {
+    "type": "text",
+    "heading": "1905",
+    "narration": "California, nineteen oh five. Frank Epperson mixes a sweet drink: water, and flavored powder."
+   },
+   {
+    "type": "text",
+    "heading": "The stick",
+    "narration": "He stirs it with a wooden stick. Then he gets distracted, and leaves the glass on the porch."
+   },
+   {
+    "type": "text",
+    "heading": "A cold night",
+    "narration": "That night gets really cold. The drink freezes solid, with the stick still inside."
+   },
+   {
+    "type": "text",
+    "heading": "The morning",
+    "narration": "In the morning, Frank pulls the stick. And out comes frozen candy, with its own handle!"
+   },
+   {
+    "type": "steps",
+    "heading": "How it happened",
+    "steps": [
+     "Sweet drink",
+     "Stick left inside",
+     "Freezing night"
+    ],
+    "narration": "So a sweet drink, plus a forgotten stick, plus one freezing night, made a brand new treat."
+   },
+   {
+    "type": "text",
+    "heading": "Then nothing",
+    "narration": "And then? Nothing. Frank grows up, gets a job, and the idea waits for seventeen years."
+   },
+   {
+    "type": "text",
+    "heading": "1922",
+    "narration": "In nineteen twenty-two, he serves it at a firemen's ball. And everyone wants another one."
+   },
+   {
+    "type": "text",
+    "heading": "The name",
+    "narration": "Frank calls it the Epsicle. But his own children call it Pop's sicle. Guess which name won."
+   },
+   {
+    "type": "text",
+    "heading": "Sold",
+    "narration": "He patents the idea, and in nineteen twenty-five, he sells the rights to a New York company."
+   },
+   {
+    "type": "takeaway",
+    "heading": "Lesson",
+    "points": [
+     "Forget",
+     "Notice",
+     "Share"
+    ],
+    "narration": "He forgot it. He noticed it. And years later, he shared it. That's all it took."
+   },
+   {
+    "type": "outro",
+    "teaser": "How a melted chocolate bar gave us the microwave",
+    "narration": "What's your favorite flavor? Hit like, and tell me. Next: how a melted chocolate bar gave us the microwave."
+   }
+  ],
+  "storyPlan": {
+   "palette": "day",
+   "hook": {
+    "small": "Invented by an 11-year-old",
+    "big": "…because he FORGOT his drink?",
+    "object": "🍭",
+    "also": [
+     "🥤",
+     "❄️"
+    ]
+   },
+   "cast": [
+    {
+     "id": "frank",
+     "name": "Frank",
+     "skin": 1,
+     "hair": "blond",
+     "style": "short",
+     "top": "red"
+    },
+    {
+     "id": "kid",
+     "name": "His kids",
+     "skin": 1,
+     "hair": "red",
+     "style": "bun",
+     "top": "green"
+    },
+    {
+     "id": "guest",
+     "name": "Fireman",
+     "skin": 4,
+     "hair": "black",
+     "style": "short",
+     "top": "orange",
+     "beard": true
+    }
+   ],
+   "rooms": [
+    {
+     "id": "kitchen",
+     "name": "Kitchen, 1905",
+     "kind": "kitchen",
+     "who": [
+      "frank"
+     ]
+    },
+    {
+     "id": "porch",
+     "name": "The porch",
+     "kind": "street",
+     "who": [
+      "frank"
+     ]
+    },
+    {
+     "id": "ball",
+     "name": "Firemen’s ball",
+     "kind": "hall",
+     "who": [
+      "frank",
+      "guest"
+     ]
+    },
+    {
+     "id": "home",
+     "name": "Frank’s home",
+     "kind": "home",
+     "who": [
+      "frank",
+      "kid"
+     ]
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 1,
+     "view": "room",
+     "room": "kitchen",
+     "beats": [
+      {
+       "on": "nineteen oh five",
+       "do": "label",
+       "text": "California, 1905"
+      },
+      {
+       "on": "sweet drink",
+       "do": "show",
+       "object": "🥤",
+       "at": "table"
+      },
+      {
+       "on": "water",
+       "do": "show",
+       "object": "💧",
+       "at": "air"
+      },
+      {
+       "on": "powder",
+       "do": "show",
+       "object": "🍓",
+       "at": "air"
+      },
+      {
+       "on": "powder",
+       "do": "mood",
+       "who": "frank",
+       "mood": "happy"
+      }
+     ]
+    },
+    {
+     "scene": 2,
+     "view": "room",
+     "room": "porch",
+     "beats": [
+      {
+       "on": "stirs",
+       "do": "show",
+       "object": "🥤",
+       "at": "table"
+      },
+      {
+       "on": "wooden stick",
+       "do": "show",
+       "object": "🥢",
+       "at": "hand",
+       "who": "frank"
+      },
+      {
+       "on": "distracted",
+       "do": "remove",
+       "object": "🥢"
+      },
+      {
+       "on": "distracted",
+       "do": "show",
+       "object": "🦋",
+       "at": "air"
+      },
+      {
+       "on": "leaves",
+       "do": "label",
+       "text": "Glass left outside",
+       "tone": "bad"
+      }
+     ]
+    },
+    {
+     "scene": 3,
+     "view": "room",
+     "room": "porch",
+     "beats": [
+      {
+       "on": "That night",
+       "do": "night"
+      },
+      {
+       "on": "really cold",
+       "do": "many",
+       "object": "❄️"
+      },
+      {
+       "on": "freezes solid",
+       "do": "change",
+       "object": "🥤",
+       "to": "🧊"
+      },
+      {
+       "on": "stick still",
+       "do": "label",
+       "text": "Stick frozen inside"
+      },
+      {
+       "on": "inside",
+       "do": "stamp",
+       "text": "Frozen",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 4,
+     "view": "room",
+     "room": "porch",
+     "beats": [
+      {
+       "on": "morning",
+       "do": "day"
+      },
+      {
+       "on": "morning",
+       "do": "show",
+       "object": "🌅",
+       "at": "air"
+      },
+      {
+       "on": "pulls",
+       "do": "change",
+       "object": "🧊",
+       "to": "🍭"
+      },
+      {
+       "on": "frozen candy",
+       "do": "mood",
+       "who": "frank",
+       "mood": "surprised"
+      },
+      {
+       "on": "handle",
+       "do": "say",
+       "who": "frank",
+       "text": "It has a handle!"
+      },
+      {
+       "on": "handle",
+       "do": "act",
+       "who": "frank",
+       "act": "cheer"
+      }
+     ]
+    },
+    {
+     "scene": 5,
+     "view": "page",
+     "title": "The accident",
+     "tone": "blue",
+     "draw": {
+      "kind": "flow",
+      "items": [
+       {
+        "object": "🥤",
+        "text": "Sweet drink",
+        "on": "sweet drink"
+       },
+       {
+        "object": "🥢",
+        "text": "Forgotten stick",
+        "on": "forgotten stick"
+       },
+       {
+        "object": "❄️",
+        "text": "Freezing night",
+        "on": "freezing night"
+       },
+       {
+        "object": "🍭",
+        "text": "New treat",
+        "on": "brand new treat"
+       }
+      ]
+     }
+    },
+    {
+     "scene": 6,
+     "view": "page",
+     "title": "And then… nothing",
+     "tone": "paper",
+     "draw": {
+      "kind": "timeline",
+      "items": [
+       {
+        "when": "1905",
+        "object": "🧒",
+        "text": "The accident",
+        "on": "Nothing"
+       },
+       {
+        "object": "💼",
+        "text": "A normal job",
+        "on": "gets a job"
+       },
+       {
+        "when": "17 years",
+        "object": "💤",
+        "text": "The idea waits",
+        "on": "waits"
+       }
+      ]
+     }
+    },
+    {
+     "scene": 7,
+     "view": "room",
+     "room": "ball",
+     "beats": [
+      {
+       "on": "nineteen twenty-two",
+       "do": "label",
+       "text": "1922"
+      },
+      {
+       "on": "serves it",
+       "do": "show",
+       "object": "🍭",
+       "at": "table"
+      },
+      {
+       "on": "ball",
+       "do": "mood",
+       "who": "guest",
+       "mood": "happy"
+      },
+      {
+       "on": "everyone",
+       "do": "many",
+       "object": "🍭"
+      },
+      {
+       "on": "another one",
+       "do": "say",
+       "who": "guest",
+       "text": "One more, please!"
+      }
+     ]
+    },
+    {
+     "scene": 8,
+     "view": "room",
+     "room": "home",
+     "beats": [
+      {
+       "on": "Epsicle",
+       "do": "say",
+       "who": "frank",
+       "text": "The Epsicle!"
+      },
+      {
+       "on": "children",
+       "do": "act",
+       "who": "kid",
+       "act": "raise"
+      },
+      {
+       "on": "Pop's",
+       "do": "say",
+       "who": "kid",
+       "text": "Pop's sicle!"
+      },
+      {
+       "on": "name won",
+       "do": "stamp",
+       "text": "Popsicle",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 9,
+     "view": "room",
+     "room": "home",
+     "beats": [
+      {
+       "on": "patents",
+       "do": "show",
+       "object": "paper",
+       "at": "air"
+      },
+      {
+       "on": "nineteen twenty-five",
+       "do": "label",
+       "text": "1925"
+      },
+      {
+       "on": "sells the rights",
+       "do": "show",
+       "object": "💰",
+       "at": "air"
+      },
+      {
+       "on": "New York",
+       "do": "label",
+       "text": "Sold to a New York company",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 10,
+     "view": "recap",
+     "items": [
+      {
+       "object": "🥤",
+       "text": "Forgot",
+       "on": "forgot"
+      },
+      {
+       "object": "👀",
+       "text": "Noticed",
+       "on": "noticed"
+      },
+      {
+       "object": "🎉",
+       "text": "Shared",
+       "on": "shared"
+      }
+     ],
+     "text": "Notice your accidents"
+    }
+   ],
+   "next": {
+    "title": "How melted chocolate gave us the microwave",
+    "object": "🍫",
+    "icon": "🍭"
+   }
+  }
+ },
+ "format": "9:16",
+ "targetSeconds": 80
+}

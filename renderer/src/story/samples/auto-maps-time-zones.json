@@ -1,0 +1,442 @@
+{
+ "script": {
+  "title": "The country with the most time zones is not Russia",
+  "category": "maps",
+  "voice": "en-US-BrianNeural",
+  "rate": "+8%",
+  "brand": {
+   "channel": "Map Sized Up",
+   "handle": "@MapSizedUp"
+  },
+  "scenes": [
+   {
+    "type": "hook",
+    "heading": "Which country has the most time zones?",
+    "narration": "Which country has the most time zones? You'd say Russia. And you'd be wrong.",
+    "icon": "🕐"
+   },
+   {
+    "type": "text",
+    "heading": "Russia",
+    "narration": "Russia is gigantic. It has eleven time zones. When one side eats breakfast, the other side goes to bed."
+   },
+   {
+    "type": "text",
+    "heading": "The winner",
+    "visual": {
+     "component": "geo.locate",
+     "props": {
+      "places": [
+       {
+        "country": "Russia",
+        "note": "11 time zones"
+       },
+       {
+        "country": "France",
+        "note": "12 time zones"
+       }
+      ]
+     }
+    },
+    "narration": "But the winner is much smaller. Not Russia, with eleven. It's France, with twelve."
+   },
+   {
+    "type": "text",
+    "heading": "How?",
+    "narration": "How? In Paris, everyone uses the same clock. One country, one time. Right?"
+   },
+   {
+    "type": "text",
+    "heading": "Look further",
+    "narration": "Not quite. France also has islands and land far away, all over the world."
+   },
+   {
+    "type": "text",
+    "heading": "Tahiti",
+    "narration": "Tahiti, in the Pacific Ocean, is part of French Polynesia. When it's noon in Paris in winter, it's one in the morning here."
+   },
+   {
+    "type": "text",
+    "heading": "French Guiana",
+    "narration": "French Guiana is in South America. Europe's rockets take off from here. It's four hours behind Paris in winter."
+   },
+   {
+    "type": "text",
+    "heading": "Reunion",
+    "narration": "And Réunion is an island near Africa. There, it's already three hours later than Paris."
+   },
+   {
+    "type": "stat",
+    "heading": "Total",
+    "value": "12",
+    "label": "time zones, the most of any country",
+    "narration": "Add them all up, and you get twelve time zones. The most of any country."
+   },
+   {
+    "type": "compare",
+    "heading": "Size is not time",
+    "left": {
+     "title": "Russia",
+     "points": [
+      "One huge land",
+      "11 time zones"
+     ]
+    },
+    "right": {
+     "title": "France",
+     "points": [
+      "Small pieces everywhere",
+      "12 time zones"
+     ]
+    },
+    "narration": "So Russia is one huge land. France is small pieces everywhere. And pieces win."
+   },
+   {
+    "type": "takeaway",
+    "heading": "Remember",
+    "points": [
+     "Spread beats size"
+    ],
+    "narration": "It's not about how big you are. It's about how spread out you are."
+   },
+   {
+    "type": "outro",
+    "teaser": "The country that skipped a whole day",
+    "narration": "Surprised? Then hit like. Next: the country that skipped a whole day."
+   }
+  ],
+  "storyPlan": {
+   "palette": "sea",
+   "hook": {
+    "small": "It is NOT Russia.",
+    "big": "Which country has the most time zones?",
+    "object": "🕐",
+    "also": [
+     "🌍",
+     "❓"
+    ]
+   },
+   "cast": [
+    {
+     "id": "claire",
+     "name": "Claire",
+     "skin": 1,
+     "hair": "red",
+     "style": "bob",
+     "top": "blue",
+     "hat": "beret"
+    },
+    {
+     "id": "teva",
+     "name": "Teva",
+     "skin": 4,
+     "hair": "black",
+     "style": "curly",
+     "top": "orange"
+    },
+    {
+     "id": "luc",
+     "name": "Luc",
+     "skin": 3,
+     "hair": "black",
+     "style": "short",
+     "top": "green",
+     "coat": true
+    }
+   ],
+   "rooms": [
+    {
+     "id": "paris",
+     "name": "Paris",
+     "kind": "street",
+     "who": [
+      "claire"
+     ]
+    },
+    {
+     "id": "tahiti",
+     "name": "Tahiti",
+     "kind": "harbor",
+     "who": [
+      "teva"
+     ]
+    },
+    {
+     "id": "guiana",
+     "name": "French Guiana",
+     "kind": "field",
+     "who": [
+      "luc"
+     ]
+    },
+    {
+     "id": "reunion",
+     "name": "Réunion",
+     "kind": "home",
+     "who": [
+      "teva"
+     ],
+     "table": "🍍"
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 1,
+     "view": "page",
+     "title": "Russia",
+     "tone": "blue",
+     "draw": {
+      "kind": "compare",
+      "left": {
+       "title": "One side",
+       "object": "🍳",
+       "points": [
+        "Breakfast"
+       ],
+       "tone": "info",
+       "on": "breakfast"
+      },
+      "right": {
+       "title": "Other side",
+       "object": "🛏️",
+       "points": [
+        "Bedtime"
+       ],
+       "tone": "info",
+       "on": "bed"
+      }
+     },
+     "beats": [
+      {
+       "on": "other side",
+       "do": "stamp",
+       "text": "11 time zones",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 2,
+     "view": "screen"
+    },
+    {
+     "scene": 3,
+     "view": "room",
+     "room": "paris",
+     "beats": [
+      {
+       "on": "Paris",
+       "do": "show",
+       "object": "🕛",
+       "at": "air"
+      },
+      {
+       "on": "same clock",
+       "do": "label",
+       "text": "One country, one time?"
+      },
+      {
+       "on": "Right",
+       "do": "act",
+       "who": "claire",
+       "act": "shrug"
+      }
+     ]
+    },
+    {
+     "scene": 4,
+     "view": "wide",
+     "beats": [
+      {
+       "on": "islands",
+       "do": "send",
+       "object": "🇫🇷",
+       "from": "paris",
+       "to": "tahiti"
+      },
+      {
+       "on": "land far away",
+       "do": "send",
+       "object": "🇫🇷",
+       "from": "paris",
+       "to": "guiana"
+      },
+      {
+       "on": "all over",
+       "do": "send",
+       "object": "🇫🇷",
+       "from": "paris",
+       "to": "reunion"
+      },
+      {
+       "on": "world",
+       "do": "label",
+       "text": "All of this is France",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 5,
+     "view": "room",
+     "room": "tahiti",
+     "beats": [
+      {
+       "on": "Tahiti",
+       "do": "mood",
+       "who": "teva",
+       "mood": "happy"
+      },
+      {
+       "on": "Pacific",
+       "do": "show",
+       "object": "🌴",
+       "at": "floor"
+      },
+      {
+       "on": "noon in Paris",
+       "do": "label",
+       "text": "Paris: noon"
+      },
+      {
+       "on": "one in the morning",
+       "do": "night"
+      },
+      {
+       "on": "one in the morning",
+       "do": "show",
+       "object": "🌙",
+       "at": "air"
+      },
+      {
+       "on": "morning",
+       "do": "label",
+       "text": "Tahiti: 1 a.m.",
+       "tone": "good"
+      },
+      {
+       "on": "here",
+       "do": "say",
+       "who": "teva",
+       "text": "Zzz… good night!"
+      }
+     ]
+    },
+    {
+     "scene": 6,
+     "view": "room",
+     "room": "guiana",
+     "beats": [
+      {
+       "on": "South America",
+       "do": "label",
+       "text": "South America"
+      },
+      {
+       "on": "rockets",
+       "do": "show",
+       "object": "🚀",
+       "at": "air"
+      },
+      {
+       "on": "take off",
+       "do": "act",
+       "who": "luc",
+       "act": "cheer"
+      },
+      {
+       "on": "four hours",
+       "do": "label",
+       "text": "4 hours behind Paris",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 7,
+     "view": "room",
+     "room": "reunion",
+     "beats": [
+      {
+       "on": "island near Africa",
+       "do": "show",
+       "object": "🏝️",
+       "at": "air"
+      },
+      {
+       "on": "later than Paris",
+       "do": "label",
+       "text": "3 hours ahead",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 8,
+     "view": "page",
+     "title": "Add them all up",
+     "tone": "paper",
+     "draw": {
+      "kind": "number",
+      "value": "12",
+      "text": "time zones, the most of any country",
+      "object": "🇫🇷"
+     }
+    },
+    {
+     "scene": 9,
+     "view": "page",
+     "title": "Big or spread out?",
+     "tone": "blue",
+     "draw": {
+      "kind": "compare",
+      "left": {
+       "title": "Russia",
+       "object": "🇷🇺",
+       "points": [
+        "One huge land",
+        "11 time zones"
+       ],
+       "tone": "info",
+       "on": "Russia"
+      },
+      "right": {
+       "title": "France",
+       "object": "🇫🇷",
+       "points": [
+        "Small pieces",
+        "12 time zones"
+       ],
+       "tone": "good",
+       "on": "France"
+      }
+     }
+    },
+    {
+     "scene": 10,
+     "view": "recap",
+     "items": [
+      {
+       "object": "🐘",
+       "text": "Not size",
+       "on": "how big"
+      },
+      {
+       "object": "🗺️",
+       "text": "Spread",
+       "on": "spread out"
+      }
+     ],
+     "text": "Spread beats size"
+    }
+   ],
+   "next": {
+    "title": "The country that skipped a whole day",
+    "object": "📅",
+    "icon": "🕐"
+   }
+  }
+ },
+ "format": "9:16",
+ "targetSeconds": 80
+}

@@ -1,0 +1,407 @@
+{
+ "script": {
+  "title": "How a database finds 1 row in 10 million",
+  "category": "system",
+  "brand": {
+   "channel": "Your Channel"
+  },
+  "scenes": [
+   {
+    "type": "hook",
+    "heading": "10 million rows. Found instantly. How?",
+    "narration": "Ten million users. You type one email, and the app finds you instantly. How?",
+    "icon": "🔍"
+   },
+   {
+    "type": "text",
+    "heading": "Your login",
+    "narration": "Say you log in to an app. It sends your email to the database, and asks: who is this?"
+   },
+   {
+    "type": "text",
+    "heading": "No order at all",
+    "narration": "But the database is like a huge library where books sit in random order. Nobody sorted anything."
+   },
+   {
+    "type": "text",
+    "heading": "Check every row",
+    "narration": "So the librarian checks the first book. Not it. The second. Not it. Your app is stuck, waiting."
+   },
+   {
+    "type": "stat",
+    "heading": "Full table scan",
+    "value": "10,000,000",
+    "label": "rows checked in the worst case",
+    "narration": "In the worst case, that's ten million rows checked, for one login. This is called a full table scan."
+   },
+   {
+    "type": "text",
+    "heading": "The fix",
+    "narration": "Now remember the back of a school book. There's an index: words in order, with page numbers."
+   },
+   {
+    "type": "text",
+    "heading": "Add an index",
+    "narration": "A database can do the same. It keeps a small sorted list of emails, and each one points to its row."
+   },
+   {
+    "type": "flow",
+    "heading": "A few hops",
+    "nodes": [
+     "Root",
+     "Branch",
+     "Leaf",
+     "Row"
+    ],
+    "visual": {
+     "component": "sys.dbIndex",
+     "props": {
+      "table": "users",
+      "column": "email",
+      "target": "sam@mail.com"
+     }
+    },
+    "narration": "Watch it work. Without the index, it scans row after row. With the index, it jumps left or right, and lands on the row in a few steps."
+   },
+   {
+    "type": "compare",
+    "heading": "The price",
+    "left": {
+     "title": "Reading",
+     "points": [
+      "Very fast",
+      "Few steps"
+     ]
+    },
+    "right": {
+     "title": "Writing",
+     "points": [
+      "A bit slower",
+      "Index must update"
+     ]
+    },
+    "narration": "But it isn't free. Reading gets much faster. Writing gets a bit slower, because every new user must also go into the index."
+   },
+   {
+    "type": "code",
+    "heading": "One line of SQL",
+    "lang": "sql",
+    "code": "CREATE INDEX idx_email\nON users (email);",
+    "focus": 1,
+    "narration": "And adding one is a single line. Create index, on users, email. Done."
+   },
+   {
+    "type": "takeaway",
+    "heading": "Remember",
+    "points": [
+     "No index: check every row",
+     "Index: jump to it"
+    ],
+    "narration": "So remember: no index means checking every row. An index means jumping straight to it."
+   },
+   {
+    "type": "outro",
+    "teaser": "Why does adding a cache make apps even faster?",
+    "narration": "If this clicked, hit like. Next: why a cache makes apps even faster."
+   }
+  ],
+  "storyPlan": {
+   "palette": "night",
+   "hook": {
+    "small": "10 million users.",
+    "big": "How does it find YOU instantly?",
+    "object": "database",
+    "also": [
+     "🔍",
+     "⚡"
+    ]
+   },
+   "cast": [
+    {
+     "id": "maya",
+     "name": "You",
+     "skin": 3,
+     "hair": "black",
+     "style": "bob",
+     "top": "yellow"
+    },
+    {
+     "id": "lib",
+     "name": "Librarian",
+     "skin": 2,
+     "hair": "grey",
+     "style": "bun",
+     "top": "purple",
+     "glasses": true
+    }
+   ],
+   "rooms": [
+    {
+     "id": "home",
+     "name": "Your home",
+     "kind": "home",
+     "who": [
+      "maya"
+     ],
+     "table": "💻"
+    },
+    {
+     "id": "db",
+     "name": "The database",
+     "kind": "datacenter",
+     "who": [
+      "lib"
+     ]
+    },
+    {
+     "id": "school",
+     "name": "School book trick",
+     "kind": "school",
+     "who": [
+      "lib"
+     ],
+     "table": "📖"
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 1,
+     "view": "wide",
+     "beats": [
+      {
+       "on": "log in",
+       "do": "label",
+       "text": "You log in"
+      },
+      {
+       "on": "sends",
+       "do": "send",
+       "object": "letter",
+       "from": "home",
+       "to": "db"
+      },
+      {
+       "on": "who is this",
+       "do": "label",
+       "text": "Who is this?",
+       "tone": "info"
+      }
+     ]
+    },
+    {
+     "scene": 2,
+     "view": "room",
+     "room": "db",
+     "beats": [
+      {
+       "on": "huge library",
+       "do": "many",
+       "object": "📚"
+      },
+      {
+       "on": "random order",
+       "do": "mood",
+       "who": "lib",
+       "mood": "worried"
+      },
+      {
+       "on": "Nobody sorted",
+       "do": "label",
+       "text": "Nothing is sorted",
+       "tone": "bad"
+      }
+     ]
+    },
+    {
+     "scene": 3,
+     "view": "room",
+     "room": "db",
+     "beats": [
+      {
+       "on": "first book",
+       "do": "show",
+       "object": "📕",
+       "at": "table"
+      },
+      {
+       "on": "Not it",
+       "do": "say",
+       "who": "lib",
+       "text": "Not it!"
+      },
+      {
+       "on": "second",
+       "do": "change",
+       "object": "📕",
+       "to": "📗"
+      },
+      {
+       "on": "app is stuck",
+       "do": "show",
+       "object": "⏳",
+       "at": "air"
+      },
+      {
+       "on": "waiting",
+       "do": "stamp",
+       "text": "Still loading",
+       "tone": "bad"
+      }
+     ]
+    },
+    {
+     "scene": 4,
+     "view": "page",
+     "title": "Full table scan",
+     "tone": "blue",
+     "draw": {
+      "kind": "number",
+      "value": "10,000,000",
+      "text": "rows checked for one login",
+      "object": "🐌"
+     }
+    },
+    {
+     "scene": 5,
+     "view": "room",
+     "room": "school",
+     "beats": [
+      {
+       "on": "back of a school",
+       "do": "act",
+       "who": "lib",
+       "act": "point"
+      },
+      {
+       "on": "index",
+       "do": "show",
+       "object": "📑",
+       "at": "air"
+      },
+      {
+       "on": "words in order",
+       "do": "label",
+       "text": "Words in order + page number",
+       "tone": "good"
+      },
+      {
+       "on": "page numbers",
+       "do": "mood",
+       "who": "lib",
+       "mood": "happy"
+      }
+     ]
+    },
+    {
+     "scene": 6,
+     "view": "page",
+     "title": "A small sorted list",
+     "tone": "paper",
+     "draw": {
+      "kind": "flow",
+      "items": [
+       {
+        "object": "📧",
+        "text": "Your email",
+        "on": "database"
+       },
+       {
+        "object": "📑",
+        "text": "Sorted index",
+        "on": "sorted list"
+       },
+       {
+        "object": "database",
+        "text": "Exact row",
+        "on": "points"
+       }
+      ]
+     }
+    },
+    {
+     "scene": 7,
+     "view": "screen"
+    },
+    {
+     "scene": 8,
+     "view": "page",
+     "title": "The price",
+     "tone": "blue",
+     "draw": {
+      "kind": "compare",
+      "left": {
+       "title": "Reading",
+       "object": "🚀",
+       "points": [
+        "Much faster"
+       ],
+       "tone": "good",
+       "on": "Reading"
+      },
+      "right": {
+       "title": "Writing",
+       "object": "🐢",
+       "points": [
+        "A bit slower",
+        "Update the index too"
+       ],
+       "tone": "bad",
+       "on": "Writing"
+      }
+     }
+    },
+    {
+     "scene": 9,
+     "view": "page",
+     "title": "One line of SQL",
+     "tone": "paper",
+     "draw": {
+      "kind": "code"
+     },
+     "beats": [
+      {
+       "on": "Done",
+       "do": "stamp",
+       "text": "Done",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 10,
+     "view": "recap",
+     "items": [
+      {
+       "object": "🐌",
+       "text": "No index",
+       "on": "no index"
+      },
+      {
+       "object": "📚",
+       "text": "Every row",
+       "on": "every row"
+      },
+      {
+       "object": "📑",
+       "text": "Index",
+       "on": "An index"
+      },
+      {
+       "object": "🎯",
+       "text": "Jump to it",
+       "on": "jumping"
+      }
+     ],
+     "text": "Sort once, find instantly"
+    }
+   ],
+   "next": {
+    "title": "Why a cache makes apps even faster",
+    "object": "⚡",
+    "icon": "🔍"
+   }
+  }
+ },
+ "format": "9:16",
+ "targetSeconds": 80
+}

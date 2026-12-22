@@ -1,0 +1,10 @@
+{
+  "midnight": {"label": "Midnight Blue", "bg0": "#070b16", "bg1": "#0c1226", "codeBg": "#0b1020", "accent": "#38bdf8", "accent2": "#fbbf24"},
+  "aurora":   {"label": "Aurora Green",  "bg0": "#03120f", "bg1": "#06261f", "codeBg": "#051512", "accent": "#34d399", "accent2": "#f472b6"},
+  "ember":    {"label": "Ember Orange",  "bg0": "#140805", "bg1": "#26100a", "codeBg": "#170a06", "accent": "#fb923c", "accent2": "#38bdf8"},
+  "royal":    {"label": "Royal Violet",  "bg0": "#0c0718", "bg1": "#1a0f31", "codeBg": "#0f091d", "accent": "#a78bfa", "accent2": "#fbbf24"},
+  "sakura":   {"label": "Sakura Pink",   "bg0": "#15060d", "bg1": "#290a18", "codeBg": "#180810", "accent": "#f472b6", "accent2": "#5eead4"},
+  "ocean":    {"label": "Deep Ocean",    "bg0": "#031118", "bg1": "#05232f", "codeBg": "#04141c", "accent": "#22d3ee", "accent2": "#fb7185"},
+  "lime":     {"label": "Neon Lime",     "bg0": "#090f05", "bg1": "#142009", "codeBg": "#0b1206", "accent": "#a3e635", "accent2": "#c084fc"},
+  "graphite": {"label": "Graphite Gold", "bg0": "#0b0b0d", "bg1": "#19191e", "codeBg": "#0e0e11", "accent": "#facc15", "accent2": "#60a5fa"}
+}

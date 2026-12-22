@@ -1,0 +1,477 @@
+{
+  "slug": "origins",
+  "name": "First Ever Thing",
+  "handle": "@FirstEverThing",
+  "category": "origins",
+  "label": "Origins",
+  "theme": "ember",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+6%",
+  "hour": 9,
+  "publishHour": 18,
+  "youtubeCategoryId": "27",
+  "credential": "YouTube - First Ever Thing",
+  "playlist": "How It Was Invented",
+  "visualMax": 6,
+  "components": [
+    "toon.scene",
+    "story.evolution",
+    "geo.locate",
+    "data.bars"
+  ],
+  "words": "120-140",
+  "about": "tells the surprising true origin of everyday things (toothbrushes, forks, zippers) in under a minute",
+  "style": {
+    "persona": "a delighted storyteller holding the object in their hand, half amused, half amazed",
+    "rules": [
+      "Talk to the viewer as \"you\" and use contractions, so it sounds spoken.",
+      "Prefer short, active sentences. Every sentence must teach or move the story forward.",
+      "Describe what people physically did: what they held, chewed, cut or burned.",
+      "Say \"about\" or \"around\" for uncertain dates, and never claim someone was \"the first\" unless the source says so."
+    ]
+  },
+  "arc": "STORY ARC (6 to 8 scenes, in this order). It is a story about people solving an annoying problem, not a list of dates.\n1. hook: see HOOKS. It shows the strangest true detail of the object's past.\n2. before: what people did before this thing existed, and what was unpleasant about it. Concrete and physical.\n3. first version: the earliest version the SOURCE describes: where, roughly when, what it was made of.\n4. the evolution: ONE \"steps\" scene with 3-5 stages from the earliest version to today's, in order. Its narration names every stage. This is the heart of the video.\n5. the turn: the person, accident or event that made the modern version take off.\n6. the twist: one surprising fact that most people never hear (a failed version, an odd first use, a strange law).\n7. outro.",
+  "reTurn": "\"Then something odd happened\" or \"And that's when it changed\"",
+  "visualGuide": "- toon.scene is the heart of this channel: use it for the hook and for 2-3 scenes where a PERSON does something the narration describes. Pick the place and person closest to the story, give each action the words where it happens, and vary the shot. The first action starts immediately. If no place or object fits the story, show the thing as an emoji in \"show\" instead of holding a wrong object. Don't use it for abstract scenes.\n- The evolution scene should almost always be story.evolution: one stage per version the narration names, with an emoji that really looks like that stage's object or material (bone, twig, metal, factory), and dates only if the narration says them.\n- Use geo.locate when the narration names the modern country where something happened.\n- Use data.bars only for numbers the narration says.",
+  "hashtags": [
+    "History",
+    "Inventions",
+    "DidYouKnow"
+  ],
+  "descriptionLine": "The true origin of everyday things, one short at a time. Subscribe for the next one.",
+  "fallbackOutro": "Look around: everything near you has a story like this.",
+  "planner": "everyday objects, foods and habits with a surprising, well documented origin. Prefer things that viewers have touched today.",
+  "planExample": "Toothbrush | People once cleaned their teeth with chewed twigs, and the first bristle brushes used hair from pigs.",
+  "topics": [
+    {
+      "title": "How the toothbrush was invented",
+      "wiki": "Toothbrush",
+      "angle": "From chewed twigs to pig hair bristles to nylon"
+    },
+    {
+      "title": "How the fork became normal",
+      "wiki": "Fork",
+      "angle": "A dinner tool that people once mocked and distrusted"
+    },
+    {
+      "title": "How the umbrella was invented",
+      "wiki": "Umbrella",
+      "angle": "It started as shade from the sun, not protection from rain"
+    },
+    {
+      "title": "How the zipper was invented",
+      "wiki": "Zipper",
+      "angle": "A clever idea that jammed and failed for years before it worked"
+    },
+    {
+      "title": "Why pencils have no lead",
+      "wiki": "Pencil",
+      "angle": "A big find of graphite was mistaken for lead, and the name stuck"
+    },
+    {
+      "title": "What people used before erasers",
+      "wiki": "Eraser",
+      "angle": "People rubbed out mistakes with bread before rubber"
+    },
+    {
+      "title": "How chewing gum started",
+      "wiki": "Chewing gum",
+      "angle": "People have chewed tree resin for thousands of years"
+    },
+    {
+      "title": "How old popcorn really is",
+      "wiki": "Popcorn",
+      "angle": "A snack far older than cinemas"
+    },
+    {
+      "title": "How ice cream existed before freezers",
+      "wiki": "Ice cream",
+      "angle": "Making frozen desserts with ice and salt, long before electricity"
+    },
+    {
+      "title": "Why buttons came before buttonholes",
+      "wiki": "Button",
+      "angle": "Buttons were decoration long before they fastened anything"
+    },
+    {
+      "title": "What people used before mirrors",
+      "wiki": "Mirror",
+      "angle": "From still water and polished stone to silvered glass"
+    },
+    {
+      "title": "How soap was invented",
+      "wiki": "Soap",
+      "angle": "Fat and ashes turn into something that cleans"
+    },
+    {
+      "title": "How the first bicycles worked",
+      "wiki": "Bicycle",
+      "angle": "The early versions had no pedals at all"
+    },
+    {
+      "title": "How elevators became safe",
+      "wiki": "Elevator",
+      "angle": "People did not trust them until a safety brake changed that"
+    },
+    {
+      "title": "The first traffic lights",
+      "wiki": "Traffic light",
+      "angle": "A gas-lit signal that ended badly"
+    },
+    {
+      "title": "How matches were invented",
+      "wiki": "Match",
+      "angle": "Fire in your pocket, and the dangerous early versions"
+    },
+    {
+      "title": "How locks began",
+      "wiki": "Lock and key",
+      "angle": "Wooden locks with pins that work much like today's"
+    },
+    {
+      "title": "How the sandwich got its name",
+      "wiki": "Sandwich",
+      "angle": "A nobleman, and food you can eat with one hand"
+    },
+    {
+      "title": "How coffee spread around the world",
+      "wiki": "Coffee",
+      "angle": "From one region to every kitchen"
+    },
+    {
+      "title": "How paper replaced everything else",
+      "wiki": "Paper",
+      "angle": "What people wrote on before paper, and why paper won"
+    },
+    {
+      "title": "How the safety pin was invented",
+      "wiki": "Safety pin",
+      "angle": "A small idea sold for a small sum"
+    },
+    {
+      "title": "What sunglasses were for at first",
+      "wiki": "Sunglasses",
+      "angle": "Early versions were not about style"
+    },
+    {
+      "title": "Why men wore high heels first",
+      "wiki": "High-heeled shoe",
+      "angle": "Heels began as practical footwear for riding"
+    },
+    {
+      "title": "How glasses were invented",
+      "wiki": "Glasses",
+      "angle": "From reading stones to frames that stay on your ears"
+    },
+    {
+      "title": "What people used before toilet paper",
+      "wiki": "Toilet paper",
+      "angle": "A daily problem with some very uncomfortable answers"
+    },
+    {
+      "title": "How people kept food cold before fridges",
+      "wiki": "Refrigerator",
+      "angle": "Ice houses, ice trade, then machines"
+    },
+    {
+      "title": "How potato chips started",
+      "wiki": "Potato chips",
+      "angle": "The famous origin legend, and what records really show"
+    },
+    {
+      "title": "Why shoppers hated the shopping cart",
+      "wiki": "Shopping cart",
+      "angle": "The inventor had to convince people to use it"
+    },
+    {
+      "title": "How the QR code was invented",
+      "wiki": "QR code",
+      "angle": "It was made in Japan to track car parts in factories, faster than a barcode could."
+    },
+    {
+      "title": "How the barcode was invented",
+      "wiki": "Barcode",
+      "angle": "The first idea was drawn in beach sand, by stretching the dots and dashes of Morse code."
+    },
+    {
+      "title": "Why it is called a computer mouse",
+      "wiki": "Computer mouse",
+      "angle": "Its makers named it for its shape, with the cord as the tail."
+    },
+    {
+      "title": "Why keyboards use QWERTY",
+      "wiki": "QWERTY",
+      "angle": "Your keyboard layout comes from a typewriter of the 1870s, not from computers."
+    },
+    {
+      "title": "Why a software bug is called a bug",
+      "wiki": "Software bug",
+      "angle": "Engineers said bug long before computers, but a real moth stuck in a computer made the word famous."
+    },
+    {
+      "title": "How the @ sign got into email",
+      "wiki": "At sign",
+      "angle": "In 1971 Ray Tomlinson needed a symbol that was not in anyone's name, so he picked @."
+    },
+    {
+      "title": "Why the save icon is a floppy disk",
+      "wiki": "Floppy disk",
+      "angle": "The save button shows a disk that many young people have never touched."
+    },
+    {
+      "title": "How emoji were invented",
+      "wiki": "Emoji",
+      "angle": "Tiny pictures made for Japanese phones in the late 1990s went on to every phone on Earth."
+    },
+    {
+      "title": "Why Bluetooth is named after a king",
+      "wiki": "Bluetooth",
+      "angle": "The name comes from a Viking-age king who united Danish tribes, because the tech unites devices."
+    },
+    {
+      "title": "How Wi-Fi got its name",
+      "wiki": "Wi-Fi",
+      "angle": "Many believe it means wireless fidelity, but whether the name is short for anything is disputed."
+    },
+    {
+      "title": "How USB was invented",
+      "wiki": "USB",
+      "angle": "Before USB, every printer, mouse and keyboard needed its own kind of plug."
+    },
+    {
+      "title": "The first webcam watched a coffee pot",
+      "wiki": "Trojan Room coffee pot",
+      "angle": "Cambridge scientists pointed a camera at a coffee pot so nobody walked to an empty pot again."
+    },
+    {
+      "title": "How the smiley :-) was born",
+      "wiki": "Emoticon",
+      "angle": "In 1982 a professor suggested :-) so readers of a message board could tell jokes from serious posts."
+    },
+    {
+      "title": "Why junk email is called spam",
+      "wiki": "Spam (electronic)",
+      "angle": "The word comes from a comedy sketch where people sing Spam until nobody can talk."
+    },
+    {
+      "title": "How the World Wide Web was invented",
+      "wiki": "World Wide Web",
+      "angle": "A scientist at CERN wanted researchers to share documents, and built the web to do it."
+    },
+    {
+      "title": "How the hashtag began",
+      "wiki": "Hashtag",
+      "angle": "The # key was for numbers and phone menus, until one tweet in 2007 gave it a new job."
+    },
+    {
+      "title": "The first text message ever sent",
+      "wiki": "SMS",
+      "angle": "The first text message was sent in 1992 and said Merry Christmas."
+    },
+    {
+      "title": "How the touchscreen was invented",
+      "wiki": "Touchscreen",
+      "angle": "One of the first touchscreens was built in the 1960s for air traffic controllers."
+    },
+    {
+      "title": "Why websites use cookies",
+      "wiki": "HTTP cookie",
+      "angle": "Cookies were made in 1994 so a website could remember what was in your shopping cart."
+    },
+    {
+      "title": "How the computer password began",
+      "wiki": "Password",
+      "angle": "The first computer password login came in 1961, at MIT, on a computer many people shared."
+    },
+    {
+      "title": "Why Ctrl+Alt+Delete needs three keys",
+      "wiki": "Control-Alt-Delete",
+      "angle": "An IBM engineer picked three keys so nobody could press them by accident."
+    },
+    {
+      "title": "How the mobile phone was invented",
+      "wiki": "History of mobile phones",
+      "angle": "The first handheld mobile phone call in 1973 went to a rival company."
+    },
+    {
+      "title": "How the microwave oven was invented",
+      "wiki": "Microwave oven",
+      "angle": "The kitchen microwave grew out of radar technology from the Second World War."
+    },
+    {
+      "title": "How CAPTCHA helped digitise books",
+      "wiki": "reCAPTCHA",
+      "angle": "The test that proves you are human also got millions of people to read words from old books."
+    },
+    {
+      "title": "How the first photograph was taken",
+      "wiki": "View from the Window at Le Gras",
+      "angle": "The oldest surviving camera photo, from 1827, needed hours, maybe days, of sunlight."
+    },
+    {
+      "title": "How the tea bag was invented",
+      "wiki": "Tea bag",
+      "angle": "Some say a merchant's silk sample bags were dunked by mistake, but patents show the idea was older."
+    },
+    {
+      "title": "Why jeans have metal rivets",
+      "wiki": "Jeans",
+      "angle": "A tailor added copper rivets so work trousers for miners would stop tearing."
+    },
+    {
+      "title": "How the Rubik's Cube was invented",
+      "wiki": "Rubik's Cube",
+      "angle": "Its inventor built it as a teaching tool and needed over a month to solve it himself."
+    },
+    {
+      "title": "How the Band-Aid was invented",
+      "wiki": "Band-Aid",
+      "angle": "A man made it at home for his wife, who often cut herself in the kitchen."
+    },
+    {
+      "title": "Why the paper clip became a symbol",
+      "wiki": "Paper clip",
+      "angle": "In the Second World War, Norwegians wore paper clips as a quiet sign of resistance."
+    },
+    {
+      "title": "Edison did not invent the light bulb",
+      "wiki": "Incandescent light bulb",
+      "angle": "Many people built electric bulbs before Edison. He made one that lasted and sold."
+    },
+    {
+      "title": "How the crossword puzzle began",
+      "wiki": "Crossword",
+      "angle": "The first modern crossword appeared in a New York newspaper in 1913."
+    },
+    {
+      "title": "Why tennis scores go 15, 30, 40",
+      "wiki": "Tennis scoring system",
+      "angle": "Nobody knows for sure. One old idea is a clock face, with the hand moving a quarter at a time."
+    },
+    {
+      "title": "How the alarm clock began",
+      "wiki": "Alarm clock",
+      "angle": "An early American alarm clock could ring at only one time: four in the morning."
+    },
+    {
+      "title": "How the dishwasher was invented",
+      "wiki": "Dishwasher",
+      "angle": "A rich woman wanted a machine that washed dishes faster than her servants, without chipping them."
+    },
+    {
+      "title": "The first vending machine sold holy water",
+      "wiki": "Vending machine",
+      "angle": "Almost two thousand years ago, a coin machine in a temple gave out holy water."
+    },
+    {
+      "title": "How the windscreen wiper was invented",
+      "wiki": "Windscreen wiper",
+      "angle": "Mary Anderson is credited with the first working wiper in 1903, moved by a lever inside the car."
+    },
+    {
+      "title": "How chai became India's drink",
+      "wiki": "Masala chai",
+      "angle": "Tea companies pushed tea in India, and street sellers made it their own with milk, sugar and spices."
+    },
+    {
+      "title": "How the samosa travelled to India",
+      "wiki": "Samosa",
+      "angle": "Cooks from the Middle East and Central Asia brought it to the kitchens of Delhi's rulers 700 years ago."
+    },
+    {
+      "title": "How chess began in India",
+      "wiki": "Chess",
+      "angle": "The game you know grew out of a game played in India about 1,500 years ago."
+    },
+    {
+      "title": "How Snakes and Ladders began",
+      "wiki": "Snakes and ladders",
+      "angle": "It began in ancient India as a game about good deeds and bad ones."
+    },
+    {
+      "title": "Shampoo is a Hindi word",
+      "wiki": "Shampoo",
+      "angle": "The word comes from Hindi, and an Indian traveller opened England's first shampooing bath in 1821."
+    },
+    {
+      "title": "How zero became a number",
+      "wiki": "0",
+      "angle": "Indian mathematicians were the first to treat zero as a number with its own rules."
+    },
+    {
+      "title": "How the Ferris wheel was invented",
+      "wiki": "Ferris wheel",
+      "angle": "It was built for an 1893 fair in Chicago to beat the Eiffel Tower."
+    },
+    {
+      "title": "How the stethoscope was invented",
+      "wiki": "Stethoscope",
+      "angle": "A shy doctor rolled up paper to listen to a patient's heart instead of pressing his ear to her chest."
+    },
+    {
+      "title": "The first escalator was a fairground ride",
+      "wiki": "Escalator",
+      "angle": "One of the first escalators was a ride at Coney Island."
+    },
+    {
+      "title": "Monopoly was meant to warn about landlords",
+      "wiki": "The Landlord's Game",
+      "angle": "The game behind Monopoly was made to show how renting land made a few people rich."
+    },
+    {
+      "title": "The square window myth of the first jet airliner",
+      "wiki": "de Havilland Comet",
+      "angle": "Many say square windows made the first jet airliner crash. Investigators found the deadly cracks at square cut-outs for antennas."
+    },
+    {
+      "title": "Why keyboards have bumps on F and J",
+      "wiki": "Touch typing",
+      "angle": "Two tiny bumps let your fingers find their place without looking down."
+    },
+    {
+      "title": "Why pencils are yellow",
+      "wiki": "Pencil",
+      "angle": "In 1890 an Austrian company painted its top pencils yellow, and the colour stuck, especially in the US."
+    },
+    {
+      "title": "The first traffic light exploded",
+      "wiki": "Traffic light",
+      "angle": "The first traffic signal, outside Parliament in London in 1868, was worked by a police officer and exploded weeks later."
+    },
+    {
+      "title": "Why manholes are round",
+      "wiki": "Manhole cover",
+      "angle": "IBM and Microsoft asked this in job interviews, and the answer is more than one clever trick."
+    },
+    {
+      "title": "Why the year starts on 1 January",
+      "wiki": "New Year's Day",
+      "angle": "Romans began counting the year from 1 January after 153 BC, the day new officials started their jobs."
+    },
+    {
+      "title": "Why February has only 28 days",
+      "wiki": "February",
+      "angle": "Romans first left winter without any months. January and February were added later."
+    },
+    {
+      "title": "Why a week has seven days",
+      "wiki": "Week",
+      "angle": "A Roman emperor made the seven-day week official in AD 321, and its roots may reach back to Babylon."
+    },
+    {
+      "title": "Why a day has 24 hours",
+      "wiki": "Hour",
+      "angle": "Ancient people split daylight into 12 parts, and Greek astronomers later made the whole day 24 hours."
+    },
+    {
+      "title": "Why JavaScript is called JavaScript",
+      "wiki": "JavaScript",
+      "angle": "It has very little to do with Java. The name was chosen while Java was the hottest language around."
+    },
+    {
+      "title": "Why Python is named after Monty Python",
+      "wiki": "Python (programming language)",
+      "angle": "The language is named after a British comedy show, not the snake."
+    }
+  ]
+}

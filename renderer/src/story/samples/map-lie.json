@@ -1,0 +1,73 @@
+{
+ "script": {
+  "title": "Greenland or DR Congo: which is really bigger?",
+  "category": "maps",
+  "voice": "en-US-BrianNeural",
+  "rate": "+8%",
+  "brand": {
+   "channel": "Map Sized Up",
+   "handle": "@MapSizedUp"
+  },
+  "story": "map-lie",
+  "scenes": [
+   {
+    "type": "hook",
+    "narration": "Which one is bigger: Greenland, or the Democratic Republic of the Congo? Your map says Greenland, easily. But your map is lying."
+   },
+   {
+    "type": "text",
+    "narration": "On this map, Greenland looks almost fifteen times bigger than the Congo. Fifteen!"
+   },
+   {
+    "type": "text",
+    "narration": "So what's going on? Well, the Earth is a ball. And a map is flat."
+   },
+   {
+    "type": "text",
+    "narration": "Try to peel that ball, like an orange. You get strips, with big gaps between them."
+   },
+   {
+    "type": "text",
+    "narration": "Nobody wants a map full of gaps. So every strip gets pulled sideways, until they all touch."
+   },
+   {
+    "type": "text",
+    "narration": "But now, everything near the top looks squashed. So the map gets stretched upwards too, by the same amount."
+   },
+   {
+    "type": "text",
+    "narration": "That's the Mercator map, from fifteen sixty-nine. And it wasn't a mistake. It was made for sailors."
+   },
+   {
+    "type": "text",
+    "narration": "Because on this map, a straight line is one steady compass direction. Draw the line. Hold that course, and you arrive."
+   },
+   {
+    "type": "text",
+    "narration": "But the price is size. Take one coin, and move it further from the equator. It looks bigger, and bigger, and bigger."
+   },
+   {
+    "type": "text",
+    "narration": "So let's be fair. Slide Greenland down to the equator, and watch it shrink."
+   },
+   {
+    "type": "text",
+    "narration": "Now they're side by side. Greenland: two point two million square kilometers. The Congo: two point three. The Congo wins!"
+   },
+   {
+    "type": "text",
+    "narration": "And it's not just this map. Every flat map has to lie about something: size, shape, distance, or direction. The trick is knowing which lie you're looking at."
+   },
+   {
+    "type": "takeaway",
+    "narration": "So: a ball can't lie flat. The strips get stretched. Sailors got their straight lines. And Greenland got puffed up."
+   },
+   {
+    "type": "outro",
+    "narration": "If you'll never look at a map the same way again, leave a like. Next: how many countries fit inside Brazil?"
+   }
+  ]
+ },
+ "format": "9:16",
+ "targetSeconds": 90
+}

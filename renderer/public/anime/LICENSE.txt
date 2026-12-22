@@ -1,0 +1,7 @@
+Anime characters: sample models made by pixiv for VRoid Studio (https://vroid.com/en/studio).
+License: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). The license data inside each .vrm file says:
+licenseName "CC0", commercial use "Allow", allowed users "Everyone". No credit is required.
+
+hoodie.vrm = HairSample_Male, vest.vrm = Sakurada Fumiriya, red.vrm = Darkness Shibu, dress.vrm = HairSample_Female
+Copies from https://github.com/madjin/vrm-samples (vroid/beta).
+Changes: smaller skin textures, thumbnails shrunk to 8 px, cat ears removed from dress.vrm.

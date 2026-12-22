@@ -1,0 +1,75 @@
+{
+ "script": {
+  "title": "Where does a WhatsApp message go when the phone is off?",
+  "category": "system",
+  "story": "offline-message",
+  "scenes": [
+   {
+    "type": "hook",
+    "narration": "Your friend's phone is switched off. You send a message anyway. So where does that message go?"
+   },
+   {
+    "type": "text",
+    "narration": "Meet Asha. She texts Ravi: see you at eight! But Ravi's battery died an hour ago."
+   },
+   {
+    "type": "text",
+    "narration": "The obvious idea? Send it straight from her phone to his."
+   },
+   {
+    "type": "text",
+    "narration": "But his phone is off, so nobody answers. Her phone tries again, and again, until her own battery runs low. And if she goes offline too, the message is lost."
+   },
+   {
+    "type": "text",
+    "narration": "So chat apps put a server in the middle. It's always on, like a post office that never closes."
+   },
+   {
+    "type": "text",
+    "narration": "First, Asha's phone locks the message. Only Ravi's phone has the key. So the server can carry it, but it can't read it."
+   },
+   {
+    "type": "text",
+    "narration": "The server takes it, and Asha sees one grey tick. That means sent. Not delivered."
+   },
+   {
+    "type": "text",
+    "narration": "Is Ravi online? No. So the message waits in his own queue. On WhatsApp, for up to thirty days."
+   },
+   {
+    "type": "text",
+    "narration": "Two more messages come in. They line up behind it, in order."
+   },
+   {
+    "type": "text",
+    "narration": "Then Ravi plugs in his charger. His phone connects, and says: I'm back!"
+   },
+   {
+    "type": "text",
+    "narration": "The server sends everything that was waiting, oldest first."
+   },
+   {
+    "type": "text",
+    "narration": "Now, the step most people miss. The server keeps its copy until Ravi's phone replies: got it!"
+   },
+   {
+    "type": "text",
+    "narration": "Only then is the copy deleted. And Asha sees two ticks. Delivered."
+   },
+   {
+    "type": "text",
+    "narration": "What if that reply gets lost? The server just sends it again. Every message has an ID, so Ravi sees it only once."
+   },
+   {
+    "type": "text",
+    "narration": "So: lock it, store it, deliver it, and delete it only after, got it. Engineers call this store and forward."
+   },
+   {
+    "type": "outro",
+    "narration": "If that grey tick finally makes sense, leave a like. Next: how does one message reach a thousand people at once?"
+   }
+  ]
+ },
+ "format": "9:16",
+ "targetSeconds": 110
+}

@@ -1,0 +1,59 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: shorts-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - TZ=Asia/Kolkata
+      - N8N_DEFAULT_BINARY_DATA_MODE=filesystem
+      - N8N_RUNNERS_ENABLED=true
+      # Needed so the Code node can use fetch/helpers freely in older/newer versions
+      - NODE_FUNCTION_ALLOW_BUILTIN=*
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  tts:
+    build: ./tts
+    container_name: shorts-tts
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+
+  renderer:
+    build: ./renderer
+    container_name: shorts-renderer
+    restart: unless-stopped
+    ports:
+      - "3000:3000"       # optional: lets you open http://localhost:3000/files/... in your browser
+    environment:
+      - TTS_URL=http://tts:8000
+      - VOICE=en-US-AndrewNeural
+      - TTS_RATE=+5%            # speaking speed, e.g. +0%, +8%
+      # Fallbacks only: n8n sends your real channel name/handle/avatar from YouTube on every run.
+      - CHANNEL_NAME=YourChannelName
+      - CHANNEL_HANDLE=
+      - THEME=random            # colour theme per video: random | category | midnight, aurora, ember, royal, sakura, ocean, lime, graphite
+      - ACCENT=                 # e.g. #38bdf8 to force one accent colour on every theme; empty = the theme's own accent
+      - FORMAT=9:16             # default output: 9:16, 1:1 or 16:9
+      - JOB_TTL_DAYS=7          # delete render folders older than this (0 = keep forever)
+      # Telegram approval (preview video + Publish/Skip buttons). Values come from the .env file next to this one.
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+      # Topic requests from Telegram ("/short <topic>") start the n8n workflow through this webhook:
+      - N8N_TOPIC_WEBHOOK=http://n8n:5678/webhook/shorts-topic
+      - MAX_REQUESTS_PER_DAY=5  # protects your YouTube daily upload limit
+      # Quality checks after each render: loudness (normalised to LOUDNESS_TARGET LUFS, or off), silences, review frames
+      - QC=on
+      - LOUDNESS_TARGET=-14
+      - APPROVAL_FRAMES=on      # send the review frames as an album under the Telegram preview
+    volumes:
+      - ./data:/data
+    shm_size: "1gb"       # Chromium needs shared memory
+    depends_on:
+      - tts
+
+volumes:
+  n8n_data:

@@ -1,0 +1,55 @@
+{
+  "name": "Shorts Factory: Error Alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7da915cb-2524-4da3-8ed5-229ffe2494d3",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ '❌ Workflow failed: ' + $json.workflow.name + '\\nNode: ' + $json.execution.lastNodeExecuted + '\\nError: ' + String($json.execution.error.message).slice(0, 500) + '\\n' + $json.execution.url }}",
+        "additionalFields": {}
+      },
+      "id": "de607690-1b81-4107-aaf6-e7d1df265de5",
+      "name": "Telegram: Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        200
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

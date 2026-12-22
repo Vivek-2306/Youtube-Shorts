@@ -1,0 +1,480 @@
+{
+ "script": {
+  "title": "Bubble wrap was a failed wallpaper",
+  "category": "business",
+  "voice": "en-US-BrianNeural",
+  "rate": "+8%",
+  "brand": {
+   "channel": "Scrap To Fortune",
+   "handle": "@ScrapToFortune"
+  },
+  "scenes": [
+   {
+    "type": "hook",
+    "heading": "Bubble wrap was a failed wallpaper",
+    "narration": "Bubble wrap was never meant for packing. It was meant for your living room wall.",
+    "icon": "🫧"
+   },
+   {
+    "type": "text",
+    "heading": "1957",
+    "narration": "It's nineteen fifty-seven. Two engineers, Alfred Fielding and Marc Chavannes, want to sell a new kind of wallpaper."
+   },
+   {
+    "type": "text",
+    "heading": "Two shower curtains",
+    "narration": "They take two plastic shower curtains, and seal them together. Air gets trapped inside, as little bubbles."
+   },
+   {
+    "type": "text",
+    "heading": "Who wants it?",
+    "narration": "Three-D wallpaper! They put it on the wall. And nobody wants it."
+   },
+   {
+    "type": "text",
+    "heading": "Plan B",
+    "narration": "So they try again. Trapped air keeps heat in. What about a cover for greenhouses?"
+   },
+   {
+    "type": "text",
+    "heading": "Fail again",
+    "narration": "It works a little. But it doesn't sell either. That's two failures, from one product."
+   },
+   {
+    "type": "text",
+    "heading": "Sealed Air",
+    "narration": "Still, they start a company in nineteen sixty, and call it Sealed Air. Now they only need someone with a problem."
+   },
+   {
+    "type": "text",
+    "heading": "The computer",
+    "narration": "That someone is IBM. It has a new computer, the fourteen-oh-one. Heavy, expensive, and easy to break on the road."
+   },
+   {
+    "type": "steps",
+    "heading": "Why bubbles work",
+    "steps": [
+     "Box gets hit",
+     "Air bubble squeezes",
+     "Computer stays safe"
+    ],
+    "narration": "Wrap it in bubbles, and look. The box gets hit. The air squeezes. And the computer stays safe."
+   },
+   {
+    "type": "text",
+    "heading": "Everything ships in it",
+    "narration": "The computers arrive in one piece. Soon, everyone who ships fragile things wants it too."
+   },
+   {
+    "type": "takeaway",
+    "heading": "Lesson",
+    "points": [
+     "Same product",
+     "New problem"
+    ],
+    "narration": "Wallpaper failed. Greenhouses failed. Packing won. The product never changed. The problem did."
+   },
+   {
+    "type": "outro",
+    "teaser": "The sticky note that began as a bad glue",
+    "narration": "Did you pop some today? Then hit like. Next: the sticky note that began as a bad glue."
+   }
+  ],
+  "storyPlan": {
+   "palette": "sunset",
+   "hook": {
+    "small": "Not made for packing.",
+    "big": "Bubble wrap was a failed WHAT?",
+    "object": "🫧",
+    "also": [
+     "📦",
+     "🖼️"
+    ]
+   },
+   "cast": [
+    {
+     "id": "alfred",
+     "name": "Alfred",
+     "skin": 1,
+     "hair": "brown",
+     "style": "short",
+     "top": "blue",
+     "glasses": true
+    },
+    {
+     "id": "marc",
+     "name": "Marc",
+     "skin": 2,
+     "hair": "black",
+     "style": "short",
+     "top": "brown",
+     "beard": true
+    },
+    {
+     "id": "ibm",
+     "name": "IBM buyer",
+     "skin": 4,
+     "hair": "black",
+     "style": "bob",
+     "top": "purple"
+    }
+   ],
+   "rooms": [
+    {
+     "id": "garage",
+     "name": "The workshop",
+     "kind": "workshop",
+     "who": [
+      "alfred",
+      "marc"
+     ]
+    },
+    {
+     "id": "living",
+     "name": "Living room",
+     "kind": "home",
+     "who": [
+      "marc"
+     ],
+     "wall": "🖼️"
+    },
+    {
+     "id": "green",
+     "name": "Greenhouse",
+     "kind": "field",
+     "who": [
+      "alfred"
+     ],
+     "table": "🪴"
+    },
+    {
+     "id": "office",
+     "name": "IBM",
+     "kind": "office",
+     "who": [
+      "ibm",
+      "alfred"
+     ],
+     "table": "🖥️"
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 1,
+     "view": "room",
+     "room": "garage",
+     "beats": [
+      {
+       "on": "nineteen fifty-seven",
+       "do": "label",
+       "text": "1957 · New Jersey"
+      },
+      {
+       "on": "Two engineers",
+       "do": "act",
+       "who": "alfred",
+       "act": "raise"
+      },
+      {
+       "on": "Marc Chavannes",
+       "do": "act",
+       "who": "marc",
+       "act": "raise"
+      },
+      {
+       "on": "new kind",
+       "do": "show",
+       "object": "🖼️",
+       "at": "air"
+      },
+      {
+       "on": "wallpaper",
+       "do": "say",
+       "who": "alfred",
+       "text": "Wallpaper of the future!"
+      }
+     ]
+    },
+    {
+     "scene": 2,
+     "view": "room",
+     "room": "garage",
+     "beats": [
+      {
+       "on": "shower curtains",
+       "do": "show",
+       "object": "🚿",
+       "at": "table"
+      },
+      {
+       "on": "seal them",
+       "do": "act",
+       "who": "marc",
+       "act": "reach"
+      },
+      {
+       "on": "Air gets trapped",
+       "do": "change",
+       "object": "🚿",
+       "to": "🫧"
+      },
+      {
+       "on": "little bubbles",
+       "do": "many",
+       "object": "🫧"
+      },
+      {
+       "do": "label",
+       "on": "bubbles",
+       "text": "Air trapped in plastic",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 3,
+     "view": "room",
+     "room": "living",
+     "beats": [
+      {
+       "on": "wallpaper",
+       "do": "show",
+       "object": "🫧",
+       "at": "wall"
+      },
+      {
+       "on": "on the wall",
+       "do": "act",
+       "who": "marc",
+       "act": "cheer"
+      },
+      {
+       "on": "nobody",
+       "do": "mood",
+       "who": "marc",
+       "mood": "worried"
+      },
+      {
+       "on": "wants it",
+       "do": "stamp",
+       "text": "Flop",
+       "tone": "bad"
+      }
+     ]
+    },
+    {
+     "scene": 4,
+     "view": "room",
+     "room": "green",
+     "beats": [
+      {
+       "on": "try again",
+       "do": "mood",
+       "who": "alfred",
+       "mood": "happy"
+      },
+      {
+       "on": "Trapped air",
+       "do": "show",
+       "object": "🫧",
+       "at": "air"
+      },
+      {
+       "on": "heat",
+       "do": "show",
+       "object": "☀️",
+       "at": "air"
+      },
+      {
+       "on": "greenhouses",
+       "do": "label",
+       "text": "A cover for greenhouses?"
+      }
+     ]
+    },
+    {
+     "scene": 5,
+     "view": "page",
+     "title": "So far…",
+     "tone": "paper",
+     "draw": {
+      "kind": "list",
+      "items": [
+       {
+        "object": "🖼️",
+        "text": "Wallpaper",
+        "ok": false,
+        "on": "works a little"
+       },
+       {
+        "object": "🪴",
+        "text": "Greenhouse cover",
+        "ok": false,
+        "on": "sell"
+       }
+      ]
+     },
+     "beats": [
+      {
+       "on": "two failures",
+       "do": "stamp",
+       "text": "2 failures",
+       "tone": "bad"
+      }
+     ]
+    },
+    {
+     "scene": 6,
+     "view": "room",
+     "room": "garage",
+     "beats": [
+      {
+       "on": "start a company",
+       "do": "show",
+       "object": "🏭",
+       "at": "air"
+      },
+      {
+       "on": "Sealed Air",
+       "do": "label",
+       "text": "1960 · Sealed Air"
+      },
+      {
+       "on": "someone",
+       "do": "act",
+       "who": "alfred",
+       "act": "shrug"
+      },
+      {
+       "on": "problem",
+       "do": "say",
+       "who": "marc",
+       "text": "Who needs this?"
+      }
+     ]
+    },
+    {
+     "scene": 7,
+     "view": "room",
+     "room": "office",
+     "beats": [
+      {
+       "on": "IBM",
+       "do": "act",
+       "who": "ibm",
+       "act": "raise"
+      },
+      {
+       "on": "new computer",
+       "do": "label",
+       "text": "IBM 1401 computer"
+      },
+      {
+       "on": "expensive",
+       "do": "show",
+       "object": "💰",
+       "at": "air"
+      },
+      {
+       "on": "break",
+       "do": "show",
+       "object": "💥",
+       "at": "air"
+      },
+      {
+       "on": "road",
+       "do": "mood",
+       "who": "ibm",
+       "mood": "worried"
+      },
+      {
+       "on": "road",
+       "do": "boom"
+      }
+     ]
+    },
+    {
+     "scene": 8,
+     "view": "page",
+     "title": "Why bubbles work",
+     "tone": "blue",
+     "draw": {
+      "kind": "flow",
+      "items": [
+       {
+        "object": "📦",
+        "text": "Box gets hit",
+        "on": "box gets hit"
+       },
+       {
+        "object": "🫧",
+        "text": "Air squeezes",
+        "on": "air squeezes"
+       },
+       {
+        "object": "🖥️",
+        "text": "Computer is safe",
+        "on": "computer stays"
+       }
+      ]
+     }
+    },
+    {
+     "scene": 9,
+     "view": "wide",
+     "beats": [
+      {
+       "on": "arrive",
+       "do": "send",
+       "object": "📦",
+       "from": "garage",
+       "to": "office"
+      },
+      {
+       "on": "everyone",
+       "do": "send",
+       "object": "📦",
+       "from": "garage",
+       "to": "living"
+      },
+      {
+       "on": "fragile",
+       "do": "label",
+       "text": "Everyone wants it",
+       "tone": "good"
+      }
+     ]
+    },
+    {
+     "scene": 10,
+     "view": "recap",
+     "items": [
+      {
+       "object": "🖼️",
+       "text": "Wallpaper ✗",
+       "on": "Wallpaper failed"
+      },
+      {
+       "object": "🪴",
+       "text": "Greenhouse ✗",
+       "on": "Greenhouses"
+      },
+      {
+       "object": "📦",
+       "text": "Packing ✓",
+       "on": "Packing won"
+      }
+     ],
+     "text": "Same product. New problem."
+    }
+   ],
+   "next": {
+    "title": "The sticky note that began as a bad glue",
+    "object": "note",
+    "icon": "🫧"
+   }
+  }
+ },
+ "format": "9:16",
+ "targetSeconds": 80
+}

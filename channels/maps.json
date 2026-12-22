@@ -1,0 +1,433 @@
+{
+  "slug": "maps",
+  "name": "Map Sized Up",
+  "handle": "@MapSizedUp",
+  "category": "maps",
+  "label": "Maps",
+  "theme": "ocean",
+  "voice": "en-US-BrianNeural",
+  "rate": "+8%",
+  "hour": 10,
+  "publishHour": 19,
+  "youtubeCategoryId": "27",
+  "credential": "YouTube - Map Sized Up",
+  "playlist": "True Size of Countries",
+  "visualMax": 4,
+  "components": [
+    "geo.compare",
+    "geo.trueSize",
+    "geo.locate",
+    "data.bars"
+  ],
+  "words": "90-120",
+  "about": "uses true-size maps to show how big countries really are and why flat maps fool us",
+  "style": {
+    "persona": "a playful geography nerd who can't believe their own map",
+    "rules": [
+      "Talk to the viewer as \"you\" and use contractions, so it sounds spoken.",
+      "Prefer short, active sentences. Every sentence must teach or move the story forward.",
+      "Compare with things people can picture, but only when the numbers support it.",
+      "Never joke about a country's people, politics, religion or wars, and never discuss disputed borders."
+    ]
+  },
+  "arc": "STORY ARC (5 to 7 scenes, in this order). The map is the star: most scenes should talk about what the viewer sees happening on it.\n1. hook: see HOOKS. It makes a size claim that sounds wrong but is true.\n2. expectation: what most people picture, and why (usually the flat Mercator map).\n3. the reveal: the comparison itself. Say each country's name clearly, one by one, in a natural sentence, because each appears on the map as you say it. If the MAP DATA lists a verified fit for this topic, use exactly those countries and no others.\n4. why: the reason behind it, in plain words.\n5. one more surprise: a second true fact about the same country, from the SOURCE.\n6. outro.",
+  "reTurn": "\"Now watch this\" or \"Look what happens at true size\"",
+  "visualGuide": "- The reveal scene should almost always be geo.compare (or geo.trueSize for a topic about map distortion). List the countries in spoken order. Never add a country the narration does not name.\n- geo.trueSize: only when the narration is about how a flat map stretches that country.\n- geo.locate: when the narration takes the viewer to a country.\n- data.bars: areas or populations the narration says.\n- Use 2 to 4 visuals in total.",
+  "hashtags": [
+    "Geography",
+    "Maps",
+    "TrueSize"
+  ],
+  "descriptionLine": "The real size of the world, one map at a time. Shapes: Natural Earth. Subscribe for the next map.",
+  "fallbackOutro": "Look at a world map again: it is not telling you the whole truth.",
+  "planner": "surprising true-size comparisons, map distortion, and unusual borders or locations. Never use India, Pakistan, China, Taiwan, Ukraine, Israel, Palestine, Syria, Morocco, Western Sahara, Cyprus, Kosovo, Serbia, Somalia or any border dispute.",
+  "planExample": "Madagascar next to the UK | It looks like a small island beside Africa, but it is more than twice as big as the UK.",
+  "topics": [
+    {
+      "title": "6 countries that fit inside Brazil",
+      "wiki": "Brazil",
+      "angle": "Six big European countries at once, with room to spare",
+      "fit": {
+        "base": "Brazil",
+        "others": [
+          "France",
+          "Spain",
+          "Germany",
+          "Italy",
+          "UK",
+          "Poland"
+        ]
+      }
+    },
+    {
+      "title": "6 countries that fit inside USA",
+      "wiki": "United States",
+      "angle": "The mainland USA swallows six big European countries",
+      "fit": {
+        "base": "USA",
+        "others": [
+          "France",
+          "Spain",
+          "Germany",
+          "Poland",
+          "Italy",
+          "UK"
+        ]
+      }
+    },
+    {
+      "title": "5 countries that fit inside Canada",
+      "wiki": "Canada",
+      "angle": "Five big European countries vanish inside Canada",
+      "fit": {
+        "base": "Canada",
+        "others": [
+          "France",
+          "Spain",
+          "Germany",
+          "Italy",
+          "Poland"
+        ]
+      }
+    },
+    {
+      "title": "5 countries that fit inside Algeria",
+      "wiki": "Algeria",
+      "angle": "The largest country in Africa is far bigger than it looks",
+      "fit": {
+        "base": "Algeria",
+        "others": [
+          "Germany",
+          "Poland",
+          "UK",
+          "Nepal",
+          "Bangladesh"
+        ]
+      }
+    },
+    {
+      "title": "3 countries that fit inside DR Congo",
+      "wiki": "Democratic Republic of the Congo",
+      "angle": "A giant that flat maps hide",
+      "fit": {
+        "base": "DR Congo",
+        "others": [
+          "France",
+          "Germany",
+          "Nepal"
+        ]
+      }
+    },
+    {
+      "title": "4 countries that fit inside Kazakhstan",
+      "wiki": "Kazakhstan",
+      "angle": "The biggest landlocked country in the world",
+      "fit": {
+        "base": "Kazakhstan",
+        "others": [
+          "Germany",
+          "Poland",
+          "UK",
+          "Nepal"
+        ]
+      }
+    },
+    {
+      "title": "3 countries that fit inside Argentina",
+      "wiki": "Argentina",
+      "angle": "Long, tall and underestimated",
+      "fit": {
+        "base": "Argentina",
+        "others": [
+          "Germany",
+          "Sweden",
+          "Poland"
+        ]
+      }
+    },
+    {
+      "title": "4 countries that fit inside Saudi Arabia",
+      "wiki": "Saudi Arabia",
+      "angle": "A desert country as big as a whole region",
+      "fit": {
+        "base": "Saudi Arabia",
+        "others": [
+          "Germany",
+          "Poland",
+          "Nepal",
+          "Bangladesh"
+        ]
+      }
+    },
+    {
+      "title": "Madagascar is much bigger than you think",
+      "wiki": "Madagascar",
+      "angle": "It looks tiny next to Africa, but lay the UK over it",
+      "fit": {
+        "base": "Madagascar",
+        "others": [
+          "UK"
+        ]
+      }
+    },
+    {
+      "title": "Japan is bigger than Germany",
+      "wiki": "Japan",
+      "angle": "Two countries people rarely compare",
+      "fit": {
+        "base": "Japan",
+        "others": [
+          "Germany"
+        ]
+      }
+    },
+    {
+      "title": "How big Sweden really is next to the UK",
+      "wiki": "Sweden",
+      "angle": "Sweden is stretched by the map and still wins",
+      "fit": {
+        "base": "Sweden",
+        "others": [
+          "UK"
+        ]
+      }
+    },
+    {
+      "title": "How many Brazils is Russia?",
+      "wiki": "Russia",
+      "angle": "The biggest country, corrected for map stretch",
+      "fit": {
+        "base": "Russia",
+        "others": [
+          "Brazil"
+        ]
+      }
+    },
+    {
+      "title": "The map lies about Greenland",
+      "wiki": "Greenland",
+      "angle": "It looks as big as Africa on a web map",
+      "stretch": "Greenland"
+    },
+    {
+      "title": "The map lies about Norway",
+      "wiki": "Norway",
+      "angle": "The far north gets stretched the most",
+      "stretch": "Norway"
+    },
+    {
+      "title": "The map lies about Iceland",
+      "wiki": "Iceland",
+      "angle": "A small island that the map inflates",
+      "stretch": "Iceland"
+    },
+    {
+      "title": "The map lies about Finland",
+      "wiki": "Finland",
+      "angle": "Why northern countries look huge",
+      "stretch": "Finland"
+    },
+    {
+      "title": "The map lies about Canada",
+      "wiki": "Canada",
+      "angle": "Big, but not as big as the map says",
+      "stretch": "Canada"
+    },
+    {
+      "title": "Why flat maps lie",
+      "wiki": "Mercator projection",
+      "angle": "The map was made for sailors, not for comparing sizes. Use Greenland as the example",
+      "stretch": "Greenland"
+    },
+    {
+      "title": "The country completely inside another country",
+      "wiki": "Lesotho",
+      "angle": "One border, one neighbour"
+    },
+    {
+      "title": "Why Chile is so long and thin",
+      "wiki": "Chile",
+      "angle": "Mountains on one side, an ocean on the other"
+    },
+    {
+      "title": "The country on two continents",
+      "wiki": "Turkey",
+      "angle": "One city, two continents"
+    },
+    {
+      "title": "How far Indonesia really stretches",
+      "wiki": "Indonesia",
+      "angle": "An island country as wide as a continent"
+    },
+    {
+      "title": "Australia is almost as big as the mainland USA",
+      "wiki": "Australia",
+      "angle": "On most world maps the USA looks far bigger, yet the two are almost exactly the same size.",
+      "fit": {
+        "base": "Australia",
+        "others": [
+          "USA"
+        ]
+      },
+      "stretch": "Australia"
+    },
+    {
+      "title": "DR Congo is bigger than Greenland",
+      "wiki": "Democratic Republic of the Congo",
+      "angle": "Greenland looks like a giant on the map, but DR Congo is actually larger.",
+      "fit": {
+        "base": "DR Congo",
+        "others": [
+          "Greenland"
+        ]
+      },
+      "stretch": "Greenland"
+    },
+    {
+      "title": "Brazil is bigger than the mainland USA",
+      "wiki": "Brazil",
+      "angle": "The flat map makes North America look huge, yet Brazil beats the lower 48 states.",
+      "fit": {
+        "base": "Brazil",
+        "others": [
+          "USA"
+        ]
+      }
+    },
+    {
+      "title": "New Zealand is bigger than the UK",
+      "wiki": "New Zealand",
+      "angle": "Two island nations that seem very different in size, and the small-looking one wins.",
+      "fit": {
+        "base": "New Zealand",
+        "others": [
+          "UK"
+        ]
+      },
+      "stretch": "UK"
+    },
+    {
+      "title": "6 countries that fit inside Australia",
+      "wiki": "Australia",
+      "angle": "Six big European countries fit inside Australia at once, with room left over.",
+      "fit": {
+        "base": "Australia",
+        "others": [
+          "France",
+          "Spain",
+          "Germany",
+          "Italy",
+          "UK",
+          "Poland"
+        ]
+      }
+    },
+    {
+      "title": "Mongolia is almost three times the size of France",
+      "wiki": "Mongolia",
+      "angle": "A country most people never picture, squeezed between two giants, and far bigger than France.",
+      "fit": {
+        "base": "Mongolia",
+        "others": [
+          "France"
+        ]
+      },
+      "stretch": "Mongolia"
+    },
+    {
+      "title": "Turkey is more than three times the size of the UK",
+      "wiki": "Turkey",
+      "angle": "Turkey sits at the edge of Europe on the map and looks modest, but it dwarfs the UK.",
+      "fit": {
+        "base": "Turkey",
+        "others": [
+          "UK"
+        ]
+      }
+    },
+    {
+      "title": "Egypt is twice the size of Spain",
+      "wiki": "Egypt",
+      "angle": "Most of Egypt is desert, so people picture only the Nile, but the country is huge.",
+      "fit": {
+        "base": "Egypt",
+        "others": [
+          "Spain"
+        ]
+      }
+    },
+    {
+      "title": "Sudan is more than three times the size of Spain",
+      "wiki": "Sudan",
+      "angle": "Even after South Sudan split away, Sudan is one of the biggest countries in Africa.",
+      "fit": {
+        "base": "Sudan",
+        "others": [
+          "Spain"
+        ]
+      }
+    },
+    {
+      "title": "Nigeria is more than twice the size of Germany",
+      "wiki": "Nigeria",
+      "angle": "Africa looks small on flat maps, so few people guess how big Nigeria really is.",
+      "fit": {
+        "base": "Nigeria",
+        "others": [
+          "Germany"
+        ]
+      }
+    },
+    {
+      "title": "Greenland is barely bigger than Mexico",
+      "wiki": "Greenland",
+      "angle": "On a web map Greenland looks many times bigger than Mexico. In reality the two are close.",
+      "fit": {
+        "base": "Greenland",
+        "others": [
+          "Mexico"
+        ]
+      },
+      "stretch": "Greenland"
+    },
+    {
+      "title": "Iceland is bigger than Ireland",
+      "wiki": "Iceland",
+      "angle": "Two North Atlantic islands, and the icy one is about one and a half times bigger.",
+      "fit": {
+        "base": "Iceland",
+        "others": [
+          "Ireland"
+        ]
+      }
+    },
+    {
+      "title": "Indonesia is almost as big as Mexico",
+      "wiki": "Indonesia",
+      "angle": "Spread over thousands of islands, Indonesia adds up to almost the size of Mexico.",
+      "fit": {
+        "base": "Indonesia",
+        "others": [
+          "Mexico"
+        ]
+      }
+    },
+    {
+      "title": "Kenya is bigger than mainland France",
+      "wiki": "Kenya",
+      "angle": "Kenya sits on the equator, where flat maps shrink countries the most, so it looks smaller than France.",
+      "fit": {
+        "base": "Kenya",
+        "others": [
+          "France"
+        ]
+      }
+    },
+    {
+      "title": "The map lies about Russia",
+      "wiki": "Russia",
+      "angle": "Russia really is the biggest country, but the flat map still makes it look far bigger.",
+      "stretch": "Russia"
+    }
+  ]
+}

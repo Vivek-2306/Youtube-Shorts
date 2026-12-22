@@ -1,0 +1,77 @@
+{
+ "script": {
+  "title": "The failed glue that ended up on your desk",
+  "category": "business",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+12%",
+  "brand": {
+   "channel": "Scrap To Fortune",
+   "handle": "@ScrapToFortune"
+  },
+  "story": "weak-glue",
+  "scenes": [
+   {
+    "type": "hook",
+    "narration": "This glue was a failure. It was so weak, you could peel it off with one finger. So how did it end up on your desk?"
+   },
+   {
+    "type": "text",
+    "narration": "In 1968, Spencer Silver works in a lab at 3M. He wants a super strong glue."
+   },
+   {
+    "type": "text",
+    "narration": "He gets the opposite. It sticks, then it peels right off, then it sticks again."
+   },
+   {
+    "type": "text",
+    "narration": "Normal glue touches everywhere. His glue is made of tiny balls, touching only here and there. Weak, but reusable."
+   },
+   {
+    "type": "text",
+    "narration": "For years, he shows it around at work. Nobody knows what to do with it. It's a solution without a problem."
+   },
+   {
+    "type": "text",
+    "narration": "Then there's Art Fry, from the same company. He sings in a choir, and his paper bookmarks keep falling out."
+   },
+   {
+    "type": "text",
+    "narration": "Then it clicks. What if that weak glue went on a bookmark? It stays on the page, and it never tears it."
+   },
+   {
+    "type": "text",
+    "narration": "The team tries it on scrap paper from the lab next door. That paper just happens to be yellow."
+   },
+   {
+    "type": "text",
+    "narration": "In 1977, they test it in four cities, and it's a flop. Shoppers just don't get it."
+   },
+   {
+    "type": "text",
+    "narration": "The team makes a guess: you can't explain this thing. People have to try it."
+   },
+   {
+    "type": "text",
+    "narration": "So they pick one city, Boise, Idaho. Free samples go out to offices all over town."
+   },
+   {
+    "type": "text",
+    "narration": "And this time? Nine in ten people say they'd buy it."
+   },
+   {
+    "type": "text",
+    "narration": "In 1980, it goes on sale across America. You know it as the Post-it Note."
+   },
+   {
+    "type": "takeaway",
+    "narration": "So: a weak glue, a falling bookmark, some scrap paper, and a free sample. The failure just needed the right problem."
+   },
+   {
+    "type": "outro",
+    "narration": "If there's one on your desk right now, leave a like. Next: the wallpaper that became bubble wrap."
+   }
+  ]
+ },
+ "format": "9:16",
+ "targetSeconds": 110
+}

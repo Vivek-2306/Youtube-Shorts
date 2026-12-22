@@ -1,0 +1,65 @@
+{
+ "script": {
+  "title": "The melted snack behind your microwave",
+  "category": "origins",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+6%",
+  "brand": {
+   "channel": "First Ever Thing",
+   "handle": "@FirstEverThing"
+  },
+  "story": "microwave",
+  "scenes": [
+   {
+    "type": "hook",
+    "narration": "A ruined snack gave us the microwave oven. A candy bar melted in a man's pocket. But there was nothing hot anywhere near him."
+   },
+   {
+    "type": "text",
+    "narration": "It's 1945. Percy Spencer builds magnetrons. They're the tubes that make radar work."
+   },
+   {
+    "type": "text",
+    "narration": "The story goes, he's standing in front of one that's switched on. He reaches into his pocket. And his candy bar is a sticky mess."
+   },
+   {
+    "type": "text",
+    "narration": "Others might just clean it up. But Percy gets curious. Could these waves cook food?"
+   },
+   {
+    "type": "text",
+    "narration": "So he puts corn kernels next to the tube. And they start to pop, all over the lab."
+   },
+   {
+    "type": "text",
+    "narration": "Next, an egg, in a kettle. A colleague leans in for a closer look. And it explodes, right in his face."
+   },
+   {
+    "type": "text",
+    "narration": "But why does it work? The waves go into the food and push on the water inside. The water starts to wiggle, billions of times a second. And all that wiggling becomes heat."
+   },
+   {
+    "type": "text",
+    "narration": "But loose waves are dangerous. So they go in a metal box. The waves bounce around inside, and the food soaks them up."
+   },
+   {
+    "type": "text",
+    "narration": "In 1947, the first one goes on sale. It's almost six feet tall. It weighs 750 pounds. And it costs around five thousand dollars."
+   },
+   {
+    "type": "text",
+    "narration": "Twenty years later, it finally fits on a kitchen counter, for under five hundred dollars."
+   },
+   {
+    "type": "takeaway",
+    "narration": "So: a melted snack, some popcorn, one exploded egg, and a metal box. Every microwave still works that way."
+   },
+   {
+    "type": "outro",
+    "narration": "If you'd have just thrown that candy bar away, leave a like. Next: why pencils have no lead in them."
+   }
+  ]
+ },
+ "format": "9:16",
+ "targetSeconds": 85
+}

@@ -1,0 +1,2085 @@
+{
+  "name": "Shorts: Scrap To Fortune",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 11
+            }
+          ]
+        }
+      },
+      "id": "49de9cd4-045a-4c5b-82a5-1d4585c95dba",
+      "name": "Schedule (daily)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a2634ef6-e885-425f-866b-aaba0a72a2db",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// ====== EDIT THESE ======\nreturn [{ json: {\n  pickModel:   'claude-haiku-5-5',   // cheap: chooses the topic\n  scriptModel: 'claude-sonnet-5-5',  // writes the script (~$0.02/video). 'claude-haiku-5-5' = cheapest, 'claude-opus-5-5' = best (~$0.04)\n  factModel:   'claude-sonnet-5-5',  // checks the script and scores the hooks. 'claude-opus-5-5' for a stricter second opinion\n  privacy: 'private',                // 'private' | 'unlisted' | 'public'\n  // Your channel name, handle and avatar are fetched from YouTube on every run (\"Get Channel Info\").\n  // These are only used if that lookup fails:\n  channelName: \"Scrap To Fortune\",\n  channelHandle: \"@ScrapToFortune\",\n  format: '9:16',                    // '9:16' (Shorts) | '1:1' | '16:9'\n  theme: \"graphite\",                    // this channel's fixed colours, so viewers recognise it\n  voice: \"en-US-ChristopherNeural\", rate: \"+6%\",   // narrator (edge-tts voice name) and speed\n  // Review in Telegram before upload (needs TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID in .env):\n  approval: true,                    // false = upload without asking\n  approvalTimeoutHours: 12,          // how long to wait for your tap\n  approvalTimeoutAction: 'skip',     // 'skip' | 'publish' when nobody answers\n  captionLanguage: 'en',             // language of the captions uploaded to YouTube\n  // Topic history in Google Sheets: paste the ID from the sheet URL (docs.google.com/spreadsheets/d/<THIS PART>/edit).\n  // Empty = no sheet (topics are then only remembered by n8n while the workflow is active).\n  sheetId: '',\n  planTab: 'Plan',                   // tab with the content plan (Date | Day | Pillar | Topic | Use case | Status | Video). Must not be the first tab.\n  // ---- Growth ----\n  publishHour: 20,                   // public videos go live at this hour (IST); null = right after upload. Only used when privacy is 'public'\n  playlists: {\"business\":\"Unlikely Business Stories\"},\n  statsTab: 'Stats',                 // tab where YouTube stats per video are written (create the empty tab once; '' = off)\n  learnFromStats: true,              // the topic picker and script writer see which Shorts kept viewers watching\n  statsMinViews: 30,                 // a video needs this many views (and 3 days) before it counts\n  planRefill: { whenLeft: 7, days: 14 },   // fewer than whenLeft open days left in the plan = Claude plans `days` more. null = off\n  // ---- Look of the video: a drawn story (one world with places and people, every step shown as a picture) or slides.\n  videoStyle: 'story',               // 'story' | 'slides'\n  storyModel: 'claude-sonnet-5-5',   // directs the story. 'claude-opus-5-5' = better, about twice the price of this step\n  // ---- Animated visuals: Claude picks scenes that can show the real thing moving (an algorithm running,\n  // requests flowing through a system) and the renderer animates them. The numbers come from code, not the model.\n  visualMode: 'auto',                // 'auto' | 'off'\n  visualMax: 6,                      // at most this many animated scenes per video (0-6)\n  visualModel: 'claude-sonnet-5-5',  // plans the animations (~$0.03/video)\n  // ---- Frame review: Claude looks at still frames of the finished video before the Telegram approval and\n  // lists visual problems (cut-off text, overlaps, empty frames). Needs approval: true. About $0.01 (~₹1) per video.\n  frameReview: true,\n  frameReviewModel: 'claude-haiku-5-5',\n  // ---- Channel voice: used by the script writer (and the fact-checker removes banned phrases) ----\n  style: {\n    \"persona\": \"a sharp documentary narrator who loves an unlikely comeback\",\n    \"rules\": [\n      \"Talk to the viewer as \\\"you\\\" and use contractions, so it sounds spoken.\",\n      \"Prefer short, active sentences. Every sentence must teach or move the story forward.\",\n      \"Make one person, decision or mistake the centre of the story.\",\n      \"Never give investment or money advice, never praise a brand like an advert, and don't state current sales or valuations unless the SOURCE has them with a date.\"\n    ],\n    \"banned\": [\n      \"in today's video\",\n      \"in this video\",\n      \"let's dive in\",\n      \"dive into\",\n      \"delve\",\n      \"buckle up\",\n      \"ever wondered\",\n      \"game-changer\",\n      \"game changer\",\n      \"revolutionize\",\n      \"without further ado\",\n      \"it's important to note\",\n      \"in conclusion\",\n      \"basically\",\n      \"essentially\",\n      \"smash that like button\",\n      \"little did they know\",\n      \"the rest is history\"\n    ]\n  },\n  // Set automatically when you tap \"New topic\" (topics to avoid in this run):\n  excludeKeys: ($input.first().json.excludeKeys || []),\n  // Set automatically by a Telegram request (\"/short <topic> | <use case>\"): {topic, angle, url}\n  request: (($input.first().json.body || {}).request) || $input.first().json.request || null\n}}];\n"
+      },
+      "id": "4647e50c-8dbc-418c-84f0-0efc96431917",
+      "name": "Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Today's topic: Telegram request > content plan (Google Sheet) > the built-in topic list below.\nconst noThinking = (model) => /haiku/.test(model) ? { thinking: { type: 'disabled' } }\n  : /sonnet-5-5/.test(model) ? { thinking: { type: 'between_tools' } }\n  : { output_config: { effort: 'low' } };\nconst cfg = $('Config').first().json;\nconst sd = $getWorkflowStaticData('global');\nconst val = (n) => { try { return (($(n).first().json || {}).values) || []; } catch (e) { return []; } };\nconst seen = new Set([...(sd.seen || []), ...val('Read Topic History').map(r => r && r[1]).filter(Boolean), ...(cfg.excludeKeys || [])]);\n\n// wiki = the Wikipedia article the script is written from and fact-checked against\nconst TOPICS = [\n {\n  \"title\": \"Play-Doh was a wallpaper cleaner\",\n  \"wiki\": \"Play-Doh\",\n  \"angle\": \"A cleaning product with no future becomes a toy\"\n },\n {\n  \"title\": \"The failed glue behind Post-it Notes\",\n  \"wiki\": \"Post-it note\",\n  \"angle\": \"A weak glue nobody needed finds its use\"\n },\n {\n  \"title\": \"Bubble wrap was meant to be wallpaper\",\n  \"wiki\": \"Bubble wrap\",\n  \"angle\": \"A decoration that failed and then protected everything\"\n },\n {\n  \"title\": \"Nintendo started with playing cards\",\n  \"wiki\": \"Nintendo\",\n  \"angle\": \"A card maker decades before video games\"\n },\n {\n  \"title\": \"Toyota started with looms\",\n  \"wiki\": \"Toyota\",\n  \"angle\": \"A weaving machine business turns to cars\"\n },\n {\n  \"title\": \"Nokia started with paper\",\n  \"wiki\": \"Nokia\",\n  \"angle\": \"A paper mill long before phones\"\n },\n {\n  \"title\": \"Samsung started as a trading company\",\n  \"wiki\": \"Samsung\",\n  \"angle\": \"Groceries and trade before electronics\"\n },\n {\n  \"title\": \"LG started with face cream\",\n  \"wiki\": \"LG\",\n  \"angle\": \"A cosmetics maker that ended up in electronics\"\n },\n {\n  \"title\": \"Lamborghini started with tractors\",\n  \"wiki\": \"Lamborghini\",\n  \"angle\": \"A tractor maker enters the sports car world\"\n },\n {\n  \"title\": \"LEGO started with wooden toys\",\n  \"wiki\": \"Lego\",\n  \"angle\": \"A carpenter's workshop before the plastic brick\"\n },\n {\n  \"title\": \"How WD-40 got its name\",\n  \"wiki\": \"WD-40\",\n  \"angle\": \"A formula that took many attempts\"\n },\n {\n  \"title\": \"Marmite is made from brewery waste\",\n  \"wiki\": \"Marmite\",\n  \"angle\": \"Leftover yeast becomes a food\"\n },\n {\n  \"title\": \"Wrigley's gum was a free gift\",\n  \"wiki\": \"Wrigley Company\",\n  \"angle\": \"The giveaway became the business\"\n },\n {\n  \"title\": \"Nutella came from a cocoa shortage\",\n  \"wiki\": \"Nutella\",\n  \"angle\": \"Stretching scarce cocoa with hazelnuts\"\n },\n {\n  \"title\": \"Velcro came from a dog walk\",\n  \"wiki\": \"Velcro\",\n  \"angle\": \"Burrs stuck to fur inspire a fastener\"\n },\n {\n  \"title\": \"How instant noodles were invented\",\n  \"wiki\": \"Instant noodles\",\n  \"angle\": \"Making noodles that keep and cook fast\"\n },\n {\n  \"title\": \"Why a tyre company rates restaurants\",\n  \"wiki\": \"Michelin Guide\",\n  \"angle\": \"A free guide to make people drive more\"\n },\n {\n  \"title\": \"The Slinky was an accident\",\n  \"wiki\": \"Slinky\",\n  \"angle\": \"A falling spring becomes a toy\"\n },\n {\n  \"title\": \"Super glue was rejected at first\",\n  \"wiki\": \"Cyanoacrylate\",\n  \"angle\": \"It stuck to everything, which was the problem\"\n },\n {\n  \"title\": \"Two brothers, two rival shoe brands\",\n  \"wiki\": \"Adidas\",\n  \"angle\": \"A family split creates two giants\"\n },\n {\n  \"title\": \"How Tupperware learned to sell\",\n  \"wiki\": \"Tupperware\",\n  \"angle\": \"A good product that didn't sell in shops\"\n },\n {\n  \"title\": \"Amul: farmers against a monopoly\",\n  \"wiki\": \"Amul\",\n  \"angle\": \"Milk producers build their own company\"\n },\n {\n  \"title\": \"How Parle-G became India's biscuit\",\n  \"wiki\": \"Parle-G\",\n  \"angle\": \"A simple biscuit for everyone\"\n },\n {\n  \"title\": \"Royal Enfield's second life in India\",\n  \"wiki\": \"Royal Enfield\",\n  \"angle\": \"A British motorcycle name survives elsewhere\"\n },\n {\n  \"title\": \"How IKEA made furniture flat\",\n  \"wiki\": \"IKEA\",\n  \"angle\": \"A mail-order seller changes how furniture ships\"\n },\n {\n  \"title\": \"How Red Bull found its recipe\",\n  \"wiki\": \"Red Bull\",\n  \"angle\": \"An existing drink from Thailand goes global\"\n },\n {\n  \"title\": \"Twitter grew out of a podcast company\",\n  \"wiki\": \"History of Twitter\",\n  \"angle\": \"Twitter began as a side project inside Odeo, a struggling podcast company.\"\n },\n {\n  \"title\": \"Android was first made for cameras\",\n  \"wiki\": \"Android (operating system)\",\n  \"angle\": \"The team first wanted to build software for digital cameras.\"\n },\n {\n  \"title\": \"Nvidia was started at a Denny's\",\n  \"wiki\": \"Nvidia\",\n  \"angle\": \"Three founders planned the chip company in a roadside diner.\"\n },\n {\n  \"title\": \"Amazon started as an online bookstore\",\n  \"wiki\": \"Amazon (company)\",\n  \"angle\": \"The company that sells almost everything began in 1994 by selling only books online.\"\n },\n {\n  \"title\": \"Google was first called BackRub\",\n  \"wiki\": \"History of Google\",\n  \"angle\": \"The search engine began as a student project named BackRub.\"\n },\n {\n  \"title\": \"The Apple I cost $666.66\",\n  \"wiki\": \"Apple I\",\n  \"angle\": \"Apple's first computer came without a case, keyboard or screen.\"\n },\n {\n  \"title\": \"Discord began as a game company\",\n  \"wiki\": \"Discord\",\n  \"angle\": \"The team was making a mobile game, and their chat tool turned into the product.\"\n },\n {\n  \"title\": \"Microsoft started with one program for one computer\",\n  \"wiki\": \"History of Microsoft\",\n  \"angle\": \"Paul Allen saw a new computer on a magazine cover, and two friends rushed to write software for it.\"\n },\n {\n  \"title\": \"Groupon started as a protest website\",\n  \"wiki\": \"Groupon\",\n  \"angle\": \"A website for group campaigns found that group discounts were what people wanted.\"\n },\n {\n  \"title\": \"Godrej started with locks\",\n  \"wiki\": \"Godrej Group\",\n  \"angle\": \"Before soap and fridges, the company began in 1897 making locks.\"\n },\n {\n  \"title\": \"Haldiram's started as a small Bikaner shop\",\n  \"wiki\": \"Haldiram's\",\n  \"angle\": \"A small sweet and snack shop in Bikaner grew into a national brand.\"\n },\n {\n  \"title\": \"Dabur began with a doctor's medicines\",\n  \"wiki\": \"Dabur\",\n  \"angle\": \"A doctor in Calcutta made Ayurvedic medicines for his patients in 1884.\"\n },\n {\n  \"title\": \"Asian Paints began in a garage\",\n  \"wiki\": \"Asian Paints\",\n  \"angle\": \"Four friends started a paint company in a Mumbai garage in 1942.\"\n },\n {\n  \"title\": \"Hero Cycles started in Ludhiana\",\n  \"wiki\": \"Hero Cycles\",\n  \"angle\": \"A family business in Ludhiana became one of the biggest names in bicycles.\"\n },\n {\n  \"title\": \"Nirma was sold door to door by bicycle\",\n  \"wiki\": \"Nirma\",\n  \"angle\": \"A chemist mixed washing powder at home and sold packets on his bicycle ride to work.\"\n },\n {\n  \"title\": \"Infosys started with 250 dollars\",\n  \"wiki\": \"Infosys\",\n  \"angle\": \"Seven engineers started it in Pune in 1981 with only 250 dollars.\"\n }\n];\n\nconst today = $now.toFormat('yyyy-MM-dd');\nconst toDate = v => {\n  if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);\n  const s = String(v || '').trim();\n  const m = s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s.slice(0, 10);\n};\nconst rows = val('Read Content Plan')\n  .map((r, i) => ({ row: i + 1, date: toDate(r[0]), pillar: String(r[2] || '').trim(), topic: String(r[3] || '').trim(), angle: String(r[4] || '').trim(), status: String(r[5] || '').trim() }))\n  .filter(p => /^\\d{4}-\\d{2}-\\d{2}$/.test(p.date) && p.topic);\nconst open = rows.filter(p => !p.status && p.date <= today && !seen.has('plan:' + p.date + ':' + p.topic))\n  .sort((a, b) => (b.date === today) - (a.date === today) || a.date.localeCompare(b.date));\nconst req = cfg.request && (cfg.request.topic || cfg.request.url) ? cfg.request : null;\nconst plan = req ? null : (open[0] || null);\nconst same = (a, b) => a.toLowerCase().trim() === b.toLowerCase().trim();\n\nlet pool;\nif (req) {\n  const slug = String(req.topic || req.url).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);\n  pool = [{ key: 'req:' + today + ':' + slug, title: req.topic || req.url, url: req.url || '', kind: 'story', src: 'request', angle: req.angle || '' }];\n} else if (plan) {\n  const known = TOPICS.find(t => same(t.title, plan.topic)) || {};\n  pool = [{ ...known, key: 'plan:' + plan.date + ':' + plan.topic, title: plan.topic, url: '', kind: 'story', src: 'plan', angle: plan.angle || known.angle || '' }];\n} else {\n  pool = TOPICS.filter(t => !seen.has('ev:' + t.title) && !rows.some(p => same(p.topic, t.title)))\n    .sort(() => Math.random() - 0.5).slice(0, 8)\n    .map(t => ({ ...t, key: 'ev:' + t.title, url: '', kind: 'story', src: 'list' }));\n}\nconst candidates = pool.map((c, i) => ({ ...c, i }));\nif (!candidates.length) throw new Error('Every built-in topic is used. Add topics to the Plan tab or to channels/business.json.');\nconst insights = (() => { try { return $('Build Insights').first().json.insightsPick || ''; } catch (e) { return ''; } })();\nconst system = \"You are the editor of a YouTube Shorts channel that tells true stories of companies and products that started as something small, strange or failed. Pick the ONE candidate that would make the most surprising, clear short for a viewer who is scrolling. Reply ONLY with JSON: {\\\"index\\\": <number>, \\\"reason\\\": \\\"<short>\\\"}\";\nreturn [{ json: {\n  ...cfg, candidates, plan,\n  request: {\n    model: cfg.pickModel, max_tokens: 4000, ...noThinking(cfg.pickModel), system,\n    messages: [{ role: 'user', content: 'Candidates:\\n' + candidates.map(c => c.i + '. ' + c.title + (c.angle ? ' (' + c.angle + ')' : '')).join('\\n') + (insights ? '\\n\\n' + insights : '') }]\n  }\n}}];"
+      },
+      "id": "d573e75d-ca4f-4e3f-8408-6e6032d81da7",
+      "name": "Build Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "65dbb68c-47d8-40a5-80f9-5e4acba23736",
+      "name": "LLM: Pick Topic",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2520,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Thinking control (raw Messages API): writing/picking needs no long reasoning, so keep the whole budget for the answer.\nconst noThinking = (model) => /haiku/.test(model) ? { thinking: { type: 'disabled' } }          // Haiku 5.5: allowed at effort high or below (default medium)\n  : /sonnet-5-5/.test(model) ? { thinking: { type: 'between_tools' } }                         // Sonnet 5.5: 'disabled' is rejected; this is its thinking-off mode\n  : { output_config: { effort: 'low' } };                                                      // Opus 5.5 etc.: thinking can't be disabled, keep it short\n\nconst extractJson = (t) => { t = String(t || '').replace(/```(?:json)?/gi, '').trim(); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('No JSON in model reply: ' + t.slice(0, 200)); return JSON.parse(t.slice(a, b + 1)); };\nconst prev = $('Build Candidates').first().json;\nlet idx = 0, pickOut = {};\ntry {\n  const o = extractJson(($input.first().json.content || []).filter(b => b.type === 'text').map(b => b.text).join(' '));\n  idx = Number(o.index) || 0;\n  pickOut = o || {};\n} catch (e) {}\nconst c = prev.candidates[idx] || prev.candidates[0];\n\n// Grounding: fetch the article text so the script only uses real facts.\n// Keep only readable content: drop page chrome (menus, banners, footers), prefer <article>/<main>,\n// keep headings, paragraphs, list items and code blocks.\nconst decode = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;|&#x27;|&apos;/g, \"'\")\n  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\\d+);/g, (m, d) => String.fromCharCode(+d));\nfunction extractArticle(html) {\n  let h = String(html).replace(/<!--[\\s\\S]*?-->/g, ' ')\n    .replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|button|iframe|figure|template)\\b[\\s\\S]*?<\\/\\1>/gi, ' ');\n  const meta = (h.match(/<meta[^>]+(?:name|property)=[\"'](?:og:description|description)[\"'][^>]*content=[\"']([^\"']+)/i) || [])[1] || '';\n  const main = (h.match(/<article\\b[\\s\\S]*<\\/article>/i) || h.match(/<main\\b[\\s\\S]*<\\/main>/i) || [h])[0];\n  const blocks = [];\n  main.replace(/<(h[1-4]|p|li|pre|blockquote)\\b[^>]*>([\\s\\S]*?)<\\/\\1>/gi, (m, tag, inner) => {\n    tag = tag.toLowerCase();\n    const t = decode(inner.replace(/<br\\s*\\/?>/gi, tag === 'pre' ? '\\n' : ' ').replace(/<[^>]+>/g, '')).replace(tag === 'pre' ? /[ \\t]+/g : /\\s+/g, ' ').trim();\n    const heading = /^h/.test(tag);\n    if ((heading || tag === 'pre') ? t.length > 3 : t.length >= (tag === 'li' ? 15 : 30)) blocks.push(heading ? '## ' + t : t);\n    return m;\n  });\n  let text = [...new Set(blocks)].join('\\n');\n  if (text.length < 400) text = decode(main.replace(/<[^>]+>/g, ' ')).replace(/\\s+/g, ' ').trim();   // pages without paragraph markup\n  return ((meta ? 'Summary: ' + decode(meta) + '\\n' : '') + text).slice(0, 12000);\n}\nlet article = '';\n// Grounding: the Wikipedia article (plain text). Plan and Telegram topics without one are looked up by title.\nconst wikiApi = async (qs) => {\n  const r = await this.helpers.httpRequest({ url: 'https://en.wikipedia.org/w/api.php', qs: { format: 'json', formatversion: 2, redirects: 1, ...qs }, timeout: 15000, headers: { 'User-Agent': 'ShortsBot/1.0' } });\n  return typeof r === 'string' ? JSON.parse(r) : r;\n};\nif (!c.url) {\n  try {\n    let name = c.wiki;\n    if (!name) {\n      const hits = ((await wikiApi({ action: 'query', list: 'search', srsearch: c.title, srlimit: 5 })).query || {}).search || [];\n      const w = s => new Set((String(s).toLowerCase().match(/[a-z]{4,}/g) || []).map(x => x.replace(/s$/, '')));\n      const want = w(c.title);\n      // only accept an article whose whole title is about the topic: a wrong source is worse than none\n      name = (hits.find(h => { const k = [...w(h.title)]; return k.length && k.every(x => want.has(x)); }) || {}).title || '';\n    }\n    if (name) {\n      const p = (((await wikiApi({ action: 'query', prop: 'extracts', explaintext: 1, titles: name })).query || {}).pages || [])[0] || {};\n      article = String(p.extract || '').split(/\\n==+ (?:See also|References|Notes|Further reading|External links)/)[0].replace(/\\n{2,}/g, '\\n').slice(0, 16000);\n      if (article) c.url = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(String(p.title || name).replace(/ /g, '_'));\n    }\n  } catch (e) { article = ''; }\n  // a built-in topic must have its source; without one the script would be written from memory\n  if (c.wiki && !article) throw new Error('Could not load the Wikipedia article \"' + c.wiki + '\". Try again later.');\n} else {\n  try {\n    const html = await this.helpers.httpRequest({\n      url: c.url, method: 'GET', timeout: 12000,\n      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ShortsBot/1.0)' },\n    });\n    article = extractArticle(typeof html === 'string' ? html : JSON.stringify(html));\n  } catch (e) { article = ''; }\n}\n\nconst system = \"You write scripts for 40-60 second vertical YouTube Shorts for a channel that tells true stories of companies and products that started as something small, strange or failed. The channel is faceless: a voiceover plays over animated visuals.\\nAUDIENCE: curious people anywhere in the world, with no background knowledge. English is a second language for many of them.\\n\\nSTORY ARC (7 to 8 scenes, in this order). One company or product, one turning point.\\n1. hook: see HOOKS. It contrasts the humble or strange start with what it became.\\n2. the start: who, where, roughly when, and what they REALLY sold at first.\\n3. the trouble: what went wrong or was about to end the business. Make the stakes concrete.\\n4. the turn: the decision, accident or discovery that changed everything.\\n5. how it grew: ONE \\\"steps\\\" scene with 3-5 stages from the start to the product people know. Its narration names every stage.\\n6. the lesson: what the turning point really was, in one plain sentence. No motivational clichés.\\n7. outro.\\n\\nSCENE TYPES. Choose the type that SHOWS the idea best. Never put two \\\"text\\\" scenes in a row.\\n{\\\"type\\\":\\\"hook\\\",\\\"heading\\\":\\\"max 12 words\\\",\\\"emphasis\\\":[\\\"1-2 key words from the heading\\\"],\\\"icon\\\":\\\"one emoji showing the subject\\\",\\\"narration\\\":\\\"...\\\"}\\n{\\\"type\\\":\\\"text\\\",\\\"heading\\\":\\\"max 6 words\\\",\\\"text\\\":\\\"one sentence, max 20 words\\\",\\\"emphasis\\\":[\\\"key word\\\"],\\\"icon\\\":\\\"one emoji showing what this scene is about\\\",\\\"narration\\\":\\\"...\\\"}\\n{\\\"type\\\":\\\"bullets\\\",\\\"heading\\\":\\\"max 6 words\\\",\\\"bullets\\\":[\\\"2-4 items, max 6 words each\\\"],\\\"narration\\\":\\\"...\\\"}\\n{\\\"type\\\":\\\"stat\\\",\\\"heading\\\":\\\"max 6 words\\\",\\\"value\\\":\\\"a number such as 3x, 40%, 10,000\\\",\\\"label\\\":\\\"what the number means, max 8 words\\\",\\\"note\\\":\\\"optional short context, max 14 words\\\",\\\"narration\\\":\\\"...\\\"}\\n{\\\"type\\\":\\\"compare\\\",\\\"heading\\\":\\\"A vs B\\\",\\\"left\\\":{\\\"title\\\":\\\"max 2 words\\\",\\\"points\\\":[\\\"2-3 items, max 4 words each\\\"]},\\\"right\\\":{\\\"title\\\":\\\"max 2 words\\\",\\\"points\\\":[\\\"2-3 items\\\"]},\\\"narration\\\":\\\"...\\\"}\\n{\\\"type\\\":\\\"steps\\\",\\\"heading\\\":\\\"max 6 words\\\",\\\"steps\\\":[\\\"3-5 stages in order, max 6 words each\\\"],\\\"narration\\\":\\\"...\\\"}\\n{\\\"type\\\":\\\"outro\\\",\\\"heading\\\":\\\"Follow for more\\\",\\\"teaser\\\":\\\"optional related topic for a next video, max 8 words\\\",\\\"narration\\\":\\\"one short line tied to the story, then one final sentence that loops back to the opening. Never ask for a like, follow or subscribe: the video shows a like button by itself\\\"}\\n\\nSYNC RULE: visuals appear when their words are spoken. In each scene's narration, say the key word of every visual item in the same order as on screen.\\n\\nHOOKS: write 3 hook scenes (type hook) with different angles: (1) a surprising fact, (2) a sharp question the video answers, (3) something the viewer believes that is wrong. Each hook narration is at most 14 words, makes a promise the video really keeps, and leads naturally into the first scene of \\\"scenes\\\". No clickbait, no \\\"you will not believe\\\".\\n\\nReturn ONLY valid JSON with this shape:\\n{\\\"title\\\":\\\"max 70 chars, curiosity-driven, no hashtags\\\",\\\"summary\\\":\\\"1-2 plain sentences: what the viewer learns\\\",\\\"question\\\":\\\"one short question inviting viewers to comment, max 15 words\\\",\\\"hashtags\\\":[\\\"2 topic hashtags in CamelCase without the # sign\\\"],\\\"tags\\\":[\\\"5 to 8 tags\\\"],\\\"hooks\\\":[ 3 hook scene objects ],\\\"scenes\\\":[ ...the scene objects that come AFTER the hook, following the STORY ARC... ]}\\n\\nNarration is spoken English: no markdown, no emojis, no symbols; write numbers and units the way they are spoken. Total narration 125-150 words, counting one hook.\\nSIMPLICITY RULES:\\n- Plain, everyday words and short sentences (about 8-14 words each). One idea per scene.\\n- On-screen text is short phrases readable in 2 seconds.\\nFACT RULES (very important):\\n- If SOURCE text is provided, use ONLY facts found in it. Tell them in your own words and never copy its sentences. If the TOPIC or ANGLE disagrees with the SOURCE, follow the SOURCE.\\n- Without a SOURCE, use only facts you are certain are well established.\\n- If the SOURCE calls something a legend, disputed or uncertain, say so. Never invent quotes, dates, numbers, names or motives.\";\n\n// ---- Channel voice (edit in Config → style) and retention rules ----\nconst st = $('Config').first().json.style || {};\nconst styleBlock = '\\n\\nVOICE AND STYLE:\\n' +\n  (st.persona ? '- Sound like ' + st.persona + '.\\n' : '') +\n  (st.rules || []).map(r => '- ' + r + '\\n').join('') +\n  ((st.banned || []).length ? '- Never use these words or phrases: ' + st.banned.map(b => '\"' + b + '\"').join(', ') + '.\\n' : '');\nconst retention = \"\\nRETENTION RULES (viewers swipe away the moment a Short gets predictable):\\n- Open a loop in the hook and don't close it before the second half.\\n- Re-hook at the turning point with a line such as \\\"Then came the accident that saved them\\\" or \\\"Here's the decision that changed everything\\\". Use fresh wording each time.\\n- No filler scenes: every scene must add something new or raise the stakes.\\n- Loop ending: the last sentence echoes or answers the opening, so the video replays into the hook. It must work with any of the 3 hooks.\";\nconst fullSystem = system + styleBlock + retention;\n\nconst user = `TOPIC: ${c.title}\\nKIND: ${c.kind}\\n${c.angle ? 'ANGLE: ' + c.angle + '\\n' : ''}SOURCE (may be empty):\\n${article || '(none)'}`;\n\nconst insights = (() => { try { return $('Build Insights').first().json.insightsScript || ''; } catch (e) { return ''; } })();\n\nconst category = \"business\";\n\nreturn [{ json: {\n  topic: c, hasSource: !!article, article, category,\n  scriptModel: prev.scriptModel, factModel: prev.factModel, privacy: prev.privacy, channelName: prev.channelName,\n  request: {\n    model: prev.scriptModel, max_tokens: 16000, ...noThinking(prev.scriptModel), system: fullSystem,\n    messages: [ { role: 'user', content: user + (insights ? '\\n\\n' + insights : '') } ]\n  }\n}}];\n"
+      },
+      "id": "173cc4f5-553a-4b95-8b48-2259767b5b4e",
+      "name": "Parse Pick & Fetch Article",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "b79ec0d6-cdc8-4fd3-80d6-49b127ec245e",
+      "name": "LLM: Write Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3000,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const extractJson = (t) => { t = String(t || '').replace(/```(?:json)?/gi, '').trim(); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('No JSON in model reply: ' + t.slice(0, 200)); return JSON.parse(t.slice(a, b + 1)); };\nconst prev = $('Parse Pick & Fetch Article').first().json;\nconst r = $input.first().json;\nconst txt = (r.content || []).filter(b => b.type === 'text').map(b => b.text).join(' ');\nif (r.stop_reason === 'max_tokens') throw new Error('Script model ran out of tokens (thinking used ' + ((r.usage || {}).output_tokens_details || {}).thinking_tokens + '). Raise max_tokens in Parse Pick & Fetch Article.');\nif (!txt) throw new Error('Empty reply from the script model. stop_reason=' + r.stop_reason);\nconst s = extractJson(txt);\n\n// --- scene sanitiser (same rules as the renderer) ---\nconst TYPES = ['hook', 'text', 'bullets', 'stat', 'compare', 'steps', 'flow', 'code', 'terminal', 'takeaway', 'outro'];\nconst str = (v, n) => (typeof v === 'string' || typeof v === 'number') ? (String(v).trim().slice(0, n) || undefined) : undefined;\nconst list = (v, max, n) => Array.isArray(v) ? v.map(x => str(x, n)).filter(Boolean).slice(0, max) : undefined;\nconst side = v => (v && typeof v === 'object') ? { title: str(v.title, 24) || '', points: list(v.points, 4, 40) || [] } : undefined;\nconst cleanScene = (x) => {\n  if (!x || typeof x.narration !== 'string' || x.narration.trim().length < 4) return null;\n  const o = {\n    type: TYPES.includes(x.type) ? x.type : 'text',\n    heading: str(x.heading, 90), text: str(x.text, 160), emphasis: list(x.emphasis, 4, 24),\n    bullets: list(x.bullets, 5, 60),\n    value: str(x.value, 12), label: str(x.label, 60), note: str(x.note, 110),\n    left: side(x.left), right: side(x.right),\n    steps: list(x.steps, 5, 48), nodes: list(x.nodes, 6, 24),\n    edges: Array.isArray(x.edges) ? x.edges.filter(e => Array.isArray(e) && e.length === 2 && e.every(Number.isInteger)).slice(0, 8) : undefined,\n    code: x.code ? String(x.code).split('\\n').slice(0, 12).map(l => l.slice(0, 48)).join('\\n') : undefined,\n    lang: str(x.lang, 12), focus: Number.isInteger(x.focus) ? x.focus : undefined,\n    command: str(x.command, 70), output: x.output ? String(x.output).split('\\n').slice(0, 6).map(l => l.slice(0, 60)).join('\\n') : undefined,\n    points: list(x.points, 3, 60), teaser: str(x.teaser, 70),\n    icon: str(x.icon, 16), narration: x.narration.replace(/[*_`#]/g, '').trim()\n  };\n  const need = {\n    bullets: () => o.bullets && o.bullets.length,\n    stat: () => o.value && /\\d/.test(o.value),\n    compare: () => o.left && o.right && o.left.points.length && o.right.points.length,\n    steps: () => o.steps && o.steps.length >= 2,\n    flow: () => o.nodes && o.nodes.length >= 2,\n    code: () => o.code, terminal: () => o.command,\n    takeaway: () => (o.points && o.points.length) || (o.bullets && o.bullets.length)\n  };\n  if (need[o.type] && !need[o.type]()) { o.type = (o.bullets && o.bullets.length) ? 'bullets' : 'text'; if (o.type === 'text' && !o.text) o.text = o.note || o.label; }\n  Object.keys(o).forEach(k => o[k] === undefined && delete o[k]);\n  return o;\n};\nconst words = a => a.reduce((n, x) => n + x.narration.split(/\\s+/).length, 0);\nconst seconds = a => words(a) / 2.6 + a.length * 0.65;   // speech + per-scene entrance/pause\n\n\nlet scenes = (Array.isArray(s.scenes) ? s.scenes : []).map(cleanScene).filter(Boolean);\n// Hook options: the checker scores them later and the best one opens the video.\nlet hooks = (Array.isArray(s.hooks) ? s.hooks : []).map(h => cleanScene(h && { ...h, type: 'hook' })).filter(Boolean).slice(0, 3);\nif (scenes[0] && scenes[0].type === 'hook') { const h0 = scenes.shift(); if (!hooks.length) hooks = [h0]; }   // older reply shape\nif (!hooks.length) throw new Error('Script has no hook');\nscenes = [hooks[0], ...scenes];\nif (scenes.length < 3) throw new Error('Script has too few scenes');\nif (scenes[scenes.length - 1].type !== 'outro') scenes.push({ type: 'outro', heading: 'Follow for more', narration: 'Every big name started somewhere strange.' });\n\n// Keep the video under ~73s (hard cap 75s): drop the longest middle scene until it fits.\nwhile (seconds(scenes) > 73 && scenes.length > 4) {\n  let drop = -1, most = -1;\n  scenes.forEach((x, i) => { if (i > 3 && i < scenes.length - 1 && x.type !== 'takeaway') { const w = x.narration.split(/\\s+/).length; if (w > most) { most = w; drop = i; } } });\n  if (drop < 0) break;\n  scenes.splice(drop, 1);\n}\n\nconst title = String(s.title || prev.topic.title).slice(0, 80);\nconst tags = (Array.isArray(s.tags) ? s.tags : []).map(t => String(t).replace(/[#,]/g, '').trim()).filter(Boolean).slice(0, 8);\nconst summary = String(s.summary || s.description || '').trim().slice(0, 400);\nconst question = String(s.question || '').trim().slice(0, 120);\nconst hashtags = (Array.isArray(s.hashtags) ? s.hashtags : []).map(h => String(h).replace(/[^A-Za-z0-9]/g, '')).filter(h => h.length > 1 && h.length < 30).slice(0, 2);\n\nconst script = { scenes, channel: prev.channelName, category: prev.category };\n\nconst factSystem = `You are a strict fact-checker for a YouTube Shorts channel that tells true stories of companies and products that started as something small, strange or failed.\nYou receive a SOURCE text (may be empty) and a SCRIPT (JSON scenes). Check every factual claim in narration, headings, text, bullets, stat values/labels/notes, compare points, steps, flow nodes, code and terminal output.\n- If SOURCE is provided: any claim the SOURCE does not support must be corrected or removed.\n- If SOURCE is empty: remove or soften anything you are not highly confident is true (numbers, versions, dates, benchmarks, \"first/fastest/only\" claims).\n- A \"stat\" scene whose value is not supported must become {\"type\":\"text\", ...} with the unsupported number removed.\n- Code must be valid and do what the narration says. Terminal output must be realistic for the command.\nKeep the same number of scenes, the same order, and every field of each scene (type, heading, text, emphasis, bullets, value, label, note, left, right, steps, nodes, edges, code, lang, focus, command, output, points, teaser, icon, narration). Only change what is wrong. Keep a similar narration length. Do not add new facts.\nKeep the language simple and beginner-friendly. If an analogy or simplification is misleading, fix it so it is simple AND correct.\nKeep the narration saying each visual item's key word in on-screen order.\nAlso check the SUMMARY (used in the video description) the same way.\nSTYLE: if any narration uses one of these phrases, rephrase only that sentence (not a fact issue, do not list it): ${((($('Config').first().json.style || {}).banned) || []).join('; ')}.\nKeep the outro's final sentence that loops back to the opening question.\nKeep the story order. If the SOURCE calls something a legend, disputed or uncertain, the script must say so.\n\nHOOK OPTIONS: the video opens with exactly ONE of these, followed by the SCRIPT. Fact-check each one like a scene, then score each from 1 to 10 on:\n- stop: would a beginner scrolling Shorts stop in the first 2 seconds? (curiosity, surprise, tension; vague or generic = low)\n- clear: understood instantly, with no background knowledge\n- payoff: the SCRIPT clearly answers or delivers what the hook promises (clickbait = low)\n- true: fully accurate after your corrections\nReturn ONLY JSON: {\"issues\": [\"short description of each problem found, empty array if none\"], \"summary\": \"corrected summary\", \"hooks\": [ ...same structure as the hook options, corrected... ], \"hookScores\": [ {\"stop\": 1-10, \"clear\": 1-10, \"payoff\": 1-10, \"true\": 1-10, \"why\": \"max 12 words\"}, ...one per hook, same order... ], \"scenes\": [ ...same structure as the SCRIPT scenes... ]}`;\nconst factUser = `SOURCE:\\n${prev.article || '(none)'}\\n\\nSUMMARY:\\n${summary}\\n\\nHOOK OPTIONS:\\n${JSON.stringify(hooks)}\\n\\nSCRIPT:\\n${JSON.stringify(scenes.slice(1))}`;\n\nreturn [{ json: {\n  title, summary, question, hashtags, hooks, tags: tags.join(','),\n  script,\n  estimatedSeconds: Math.round(seconds(scenes)),\n  privacy: prev.privacy,\n  factRequest: {\n    model: prev.factModel, max_tokens: 16000, output_config: { effort: 'medium' }, system: factSystem,\n    messages: [ { role: 'user', content: factUser } ]\n  }\n}}];\n"
+      },
+      "id": "a01c2b14-9354-4343-8e5b-9ef959d8cdc3",
+      "name": "Parse Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.factRequest) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "143907ed-9a2c-4760-829f-64b781d3879d",
+      "name": "LLM: Fact-check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3480,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Parse Script').first().json;\nconst extractJson = (t) => { t = String(t || '').replace(/```(?:json)?/gi, '').trim(); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('No JSON in model reply: ' + t.slice(0, 200)); return JSON.parse(t.slice(a, b + 1)); };\nlet fc = null;\ntry { fc = extractJson(($input.first().json.content || []).filter(b => b.type === 'text').map(b => b.text).join(' ')); } catch (e) {}\n\n// --- scene sanitiser (same rules as the renderer) ---\nconst TYPES = ['hook', 'text', 'bullets', 'stat', 'compare', 'steps', 'flow', 'code', 'terminal', 'takeaway', 'outro'];\nconst str = (v, n) => (typeof v === 'string' || typeof v === 'number') ? (String(v).trim().slice(0, n) || undefined) : undefined;\nconst list = (v, max, n) => Array.isArray(v) ? v.map(x => str(x, n)).filter(Boolean).slice(0, max) : undefined;\nconst side = v => (v && typeof v === 'object') ? { title: str(v.title, 24) || '', points: list(v.points, 4, 40) || [] } : undefined;\nconst cleanScene = (x) => {\n  if (!x || typeof x.narration !== 'string' || x.narration.trim().length < 4) return null;\n  const o = {\n    type: TYPES.includes(x.type) ? x.type : 'text',\n    heading: str(x.heading, 90), text: str(x.text, 160), emphasis: list(x.emphasis, 4, 24),\n    bullets: list(x.bullets, 5, 60),\n    value: str(x.value, 12), label: str(x.label, 60), note: str(x.note, 110),\n    left: side(x.left), right: side(x.right),\n    steps: list(x.steps, 5, 48), nodes: list(x.nodes, 6, 24),\n    edges: Array.isArray(x.edges) ? x.edges.filter(e => Array.isArray(e) && e.length === 2 && e.every(Number.isInteger)).slice(0, 8) : undefined,\n    code: x.code ? String(x.code).split('\\n').slice(0, 12).map(l => l.slice(0, 48)).join('\\n') : undefined,\n    lang: str(x.lang, 12), focus: Number.isInteger(x.focus) ? x.focus : undefined,\n    command: str(x.command, 70), output: x.output ? String(x.output).split('\\n').slice(0, 6).map(l => l.slice(0, 60)).join('\\n') : undefined,\n    points: list(x.points, 3, 60), teaser: str(x.teaser, 70),\n    icon: str(x.icon, 16), narration: x.narration.replace(/[*_`#]/g, '').trim()\n  };\n  const need = {\n    bullets: () => o.bullets && o.bullets.length,\n    stat: () => o.value && /\\d/.test(o.value),\n    compare: () => o.left && o.right && o.left.points.length && o.right.points.length,\n    steps: () => o.steps && o.steps.length >= 2,\n    flow: () => o.nodes && o.nodes.length >= 2,\n    code: () => o.code, terminal: () => o.command,\n    takeaway: () => (o.points && o.points.length) || (o.bullets && o.bullets.length)\n  };\n  if (need[o.type] && !need[o.type]()) { o.type = (o.bullets && o.bullets.length) ? 'bullets' : 'text'; if (o.type === 'text' && !o.text) o.text = o.note || o.label; }\n  Object.keys(o).forEach(k => o[k] === undefined && delete o[k]);\n  return o;\n};\nconst words = a => a.reduce((n, x) => n + x.narration.split(/\\s+/).length, 0);\nconst seconds = a => words(a) / 2.6 + a.length * 0.65;   // speech + per-scene entrance/pause\n\n\nconst issues = (fc && Array.isArray(fc.issues)) ? fc.issues.map(String).filter(Boolean).slice(0, 8) : [];\n// Merge field by field: anything the checker dropped keeps its original value.\nconst mergeScene = (o, x) => (!x || typeof x !== 'object') ? o : (cleanScene({ ...o, ...x, type: x.type === 'text' || x.type === o.type ? x.type : o.type }) || o);\nlet body = base.script.scenes.slice(1);           // everything after the hook\nlet hooks = base.hooks && base.hooks.length ? base.hooks : [base.script.scenes[0]];\nlet applied = false;\nif (fc && Array.isArray(fc.scenes) && fc.scenes.length === body.length) { body = fc.scenes.map((x, i) => mergeScene(body[i], x)); applied = true; }\nif (fc && Array.isArray(fc.hooks) && fc.hooks.length === hooks.length) hooks = fc.hooks.map((x, i) => ({ ...mergeScene(hooks[i], x), type: 'hook' }));\n\n// Hook choice: highest stop + clear + payoff among hooks the checker rates as true (>= 8). Ties keep the earlier one.\nconst n = v => Math.max(0, Math.min(10, Number(v) || 0));\nconst scores = hooks.map((h, i) => { const sc = (fc && Array.isArray(fc.hookScores) && fc.hookScores[i]) || {}; return { stop: n(sc.stop), clear: n(sc.clear), payoff: n(sc.payoff), true: n(sc.true), why: String(sc.why || '').slice(0, 100), total: n(sc.stop) + n(sc.clear) + n(sc.payoff) }; });\nlet best = 0;\nscores.forEach((s, i) => { const ok = s.true >= 8, bestOk = scores[best].true >= 8; if ((ok && !bestOk) || (ok === bestOk && s.total > scores[best].total)) best = i; });\nlet scenes = [hooks[best], ...body];\nif (seconds(scenes) > 75) { scenes = base.script.scenes; applied = false; best = 0; }   // checker made it too long: keep the original\n\n// ---- YouTube metadata (YouTube rejects < and > in titles and descriptions)\nconst yt = s => String(s || '').replace(/[<>]/g, '').trim();\nconst pick = $('Parse Pick & Fetch Article').first().json;\nconst summary = yt((fc && typeof fc.summary === 'string' && fc.summary.trim()) ? fc.summary.slice(0, 400) : base.summary);\nconst cat = [\"BusinessStory\",\"Brands\",\"Entrepreneurship\"];\n// The first three hashtags show above the title on YouTube: #Shorts, the topic, the pillar.\nconst hashtags = [...new Set(['Shorts', ...(base.hashtags || []).slice(0, 1), cat[0], ...(base.hashtags || []).slice(1), ...cat.slice(1)])].slice(0, 6);\nconst question = yt(base.question);\nconst description = [\n  summary,\n  question ? '💬 ' + question + ' Tell me in the comments.' : '',\n  pick.topic.url ? '📰 Source: ' + pick.topic.url : '',\n  'Unlikely business stories, told in a minute. Not affiliated with any brand. Subscribe for the next one.',\n  hashtags.map(h => '#' + h).join(' ')\n].filter(Boolean).join('\\n\\n').slice(0, 4800);\n\nreturn [{ json: {\n  title: yt(base.title).slice(0, 100), description, tags: base.tags, privacy: base.privacy, question,\n  script: { ...base.script, scenes },\n  factCheck: { applied, issues },\n  hook: { chosen: best, line: scenes[0].narration, score: scores[best], options: hooks.map((h, i) => ({ line: h.narration, ...scores[i] })) }\n}}];\n"
+      },
+      "id": "51199d9a-87ed-467f-869d-fcecd680cccb",
+      "name": "Apply Fact-check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/channels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "mine",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "name": "Get Channel Info",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5400,
+        300
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "notes": "Reads your channel name, @handle and avatar (1 quota unit). If it fails, the Config values are used.",
+      "id": "0f293336-4645-4f0f-8781-3e2f62d444d2",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://renderer:3000/render",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => {\n  const cfg = $('Config').first().json;\n  const item = (($('Get Channel Info').first().json || {}).items || [])[0];\n  const sn = (item && item.snippet) || {};\n  const th = sn.thumbnails || {};\n  return {\n    script: { ...$('Apply Story Plan').first().json.script, voice: cfg.voice, rate: cfg.rate },\n    format: cfg.format || '9:16',\n    theme: cfg.theme || 'random',\n    brand: {\n      channel: sn.title || cfg.channelName,\n      handle: sn.customUrl || cfg.channelHandle || '',\n      avatarUrl: (th.medium || th.high || th.default || {}).url || ''\n    }\n  };\n})()) }}",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "31401157-2c79-4bd7-8fe6-48ea95925dc4",
+      "name": "Render Video (Remotion)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5640,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 10000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Render Video (Remotion)').first().json.videoUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "2db3c42e-88a4-4d1a-80a9-68644c6ce581",
+      "name": "Download MP4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7800,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Apply Visual Plan').first().json.title }}",
+        "regionCode": "IN",
+        "categoryId": "27",
+        "binaryProperty": "data",
+        "options": {
+          "description": "={{ $('Apply Visual Plan').first().json.description }}",
+          "tags": "={{ $('Apply Visual Plan').first().json.tags }}",
+          "privacyStatus": "={{ $('Publish Time').first().json.uploadPrivacy }}",
+          "selfDeclaredMadeForKids": false
+        }
+      },
+      "id": "cd929835-b7e6-43fe-87a4-5175c1664627",
+      "name": "Upload to YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        8280,
+        300
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 30000
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst topic = $('Parse Pick & Fetch Article').first().json.topic;\nconst sd = $getWorkflowStaticData('global');   // NOTE: only persists when the workflow is ACTIVE\nsd.seen = [...new Set([...(sd.seen || []), topic.key])].slice(-400);\nreturn [{ json: { marked: topic.key, decision: 'published', videoId: $('Upload to YouTube').first().json.uploadId || '' } }];\n"
+      },
+      "id": "6c9b317a-71be-4b4f-855c-7de3e7a758c9",
+      "name": "Mark Topic Used",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ (() => {\n  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n  const fc = $('Apply Visual Plan').first().json;\n  const id = $('Upload to YouTube').first().json.uploadId;\n  const issues = (fc.factCheck && fc.factCheck.issues) || [];\n  let msg = '✅ <b>Scrap To Fortune: new Short uploaded</b> (' + esc(fc.privacy) + ')\\n' + esc(fc.title) + '\\n' + (id ? 'https://youtu.be/' + id : '(no video id)');\n  msg += issues.length ? '\\n\\n⚠️ <b>Fact-check fixed:</b>\\n' + issues.map(i => '• ' + esc(i)).join('\\n') : '\\n\\n✔ Fact-check: no issues';\n  if (fc.question) msg += '\\n\\n📌 <b>Comment to post &amp; pin</b> when you make it public:\\n' + esc(fc.question);\n  const cap = $('Upload Captions').first().json || {};\n  msg += cap.id ? '\\n📝 Captions added' : '\\n⚠️ Captions not added: ' + esc(JSON.stringify(cap.error || cap).slice(0, 200));\n  const ran = n => { try { return $(n).isExecuted ? ($(n).first().json || {}) : null; } catch (e) { return null; } };\n  const pt = ran('Publish Time') || {};\n  if (pt.publishAt) {\n    const sp = ran('Schedule Publish');\n    msg += sp && sp.status ? '\\n⏰ Goes public at ' + esc(pt.publishLabel) : '\\n⚠️ Release time not set: the video is private, publish it in YouTube Studio';\n  }\n  const ph = $('Config').first().json.publishHour;\n  if (!pt.publishAt && fc.privacy !== 'public' && ph !== null && ph !== undefined && ph !== '') msg += '\\n🕕 Best time to make it public: ' + String(ph).padStart(2, '0') + ':00 IST (Studio → Visibility → Schedule)';\n  const pl = ran('Add to Playlist');\n  if (pl) msg += pl.id ? '\\n📂 Added to playlist: ' + esc($('Pick Playlist').first().json.name) : '\\n⚠️ Playlist not updated: ' + esc(JSON.stringify(pl.error || pl).slice(0, 150));\n  return msg.length > 3900 ? msg.slice(0, 3900) + '…' : msg;\n})() }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "4ed436e7-7ebf-479f-890f-6ac2f47c3d62",
+      "name": "Telegram: Notify",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        9000,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram bot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "93290a05-6c57-47d1-8777-2767953dee8c",
+      "name": "When called by \"New topic\"",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $('Config').first().json.approval ? 0 : 1 }}"
+      },
+      "id": "2abd3d23-578d-4983-8f0a-1f26b3525391",
+      "name": "Approval On?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        5880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://renderer:3000/approvals",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => {\n  const cfg = $('Config').first().json;\n  const fc = $('Apply Visual Plan').first().json;\n  const r = $('Render Video (Remotion)').first().json;\n  return {\n    job: r.id, title: \"[Scrap To Fortune] \" + fc.title, privacy: fc.privacy, durationSec: r.durationSec,\n    issues: (fc.factCheck && fc.factCheck.issues) || [],\n    hook: fc.hook ? fc.hook.line + (fc.hook.score && fc.hook.score.total ? ' (' + fc.hook.score.total + '/30)' : '') : '',\n    question: fc.question || '', theme: r.theme || '', visuals: r.visuals || [], requested: !!cfg.request,\n    review: $('Apply Frame Review').first().json.review,\n    timeoutHours: cfg.approvalTimeoutHours, timeoutAction: cfg.approvalTimeoutAction\n  };\n})()) }}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "id": "35ea001e-5f8a-4010-852e-7f00eb6467c5",
+      "name": "Send for Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7080,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 10000
+    },
+    {
+      "parameters": {
+        "url": "=http://renderer:3000/approvals/{{ $json.id }}?wait=50",
+        "options": {
+          "timeout": 75000
+        }
+      },
+      "id": "f5063484-c9b8-4414-843e-b2206ce0d51c",
+      "name": "Check Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7320,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ $json.status === 'pending' ? 0 : ({ publish: 1, newtopic: 2, skip: 3 })[$json.decision] ?? 3 }}"
+      },
+      "id": "3668e0b7-c57b-411a-8d58-2aadb1f2b4a5",
+      "name": "Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        7560,
+        200
+      ],
+      "notes": "0 = still waiting, 1 = publish, 2 = new topic, 3 = skip"
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "minutes"
+      },
+      "id": "e5460f57-0a80-4473-8131-fe168ec72b74",
+      "name": "Wait 3 min",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        7320,
+        0
+      ],
+      "webhookId": "d3948087-5fab-45e3-8b41-580e0c43c104"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// You tapped \"New topic\": never reuse this topic, then start a fresh run that avoids it.\nconst topic = $('Parse Pick & Fetch Article').first().json.topic;\nconst sd = $getWorkflowStaticData('global');   // NOTE: only persists when the workflow is ACTIVE\nsd.seen = [...new Set([...(sd.seen || []), topic.key])].slice(-400);\nconst prev = $('Config').first().json.excludeKeys || [];\nconst request = $('Config').first().json.request || null;   // a Telegram request is made again (new script), not swapped for another topic\nreturn [{ json: { excludeKeys: [...prev, topic.key].slice(-20), decision: 'new topic', ...(request ? { request } : {}) } }];\n"
+      },
+      "id": "5660fd7d-3821-4bef-8549-b753f5fd8162",
+      "name": "Mark Topic & Retry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7800,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "e4b32ff6-fe54-4287-888f-0a96c3047407",
+      "name": "Run Again (new topic)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        8280,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst topic = $('Parse Pick & Fetch Article').first().json.topic;\nconst sd = $getWorkflowStaticData('global');   // NOTE: only persists when the workflow is ACTIVE\nsd.seen = [...new Set([...(sd.seen || []), topic.key])].slice(-400);\nconst st = $input.first().json;   // the approval result\nreturn [{ json: { marked: topic.key, skipped: true, decision: st.status === 'timeout' ? 'no answer: skipped' : 'skipped' } }];\n"
+      },
+      "id": "108e2deb-3477-4fab-8446-b7334bd06517",
+      "name": "Mark Topic (skipped)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7800,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&uploadType=multipart",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "multipart/related; boundary=sfcapboundary",
+        "body": "={{ (() => {\n  const b = 'sfcapboundary';\n  const meta = { snippet: {\n    videoId: $('Upload to YouTube').first().json.uploadId,\n    language: $('Config').first().json.captionLanguage || 'en',\n    name: (() => { const l = $('Config').first().json.captionLanguage || 'en'; try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(l) || l; } catch (e) { return l; } })(), isDraft: false\n  } };\n  const srt = $('Render Video (Remotion)').first().json.srt || '';\n  return '--' + b + '\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n' + JSON.stringify(meta)\n    + '\\r\\n--' + b + '\\r\\nContent-Type: application/octet-stream\\r\\n\\r\\n' + srt\n    + '\\r\\n--' + b + '--\\r\\n';\n})() }}",
+        "options": {}
+      },
+      "id": "af26b1bf-2ab5-4e12-8104-cee5fa5f6aa9",
+      "name": "Upload Captions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        8520,
+        300
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 15000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Config').first().json.sheetId || 'NOT_SET' }}/values/A:N?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "id": "220c31b6-1990-4272-84f1-4f8ddb26cfcc",
+      "name": "Read Topic History",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "notes": "Optional. Fails harmlessly when Config.sheetId is empty.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Config').first().json.sheetId || 'NOT_SET' }}/values/A1:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((() => {\n  const pick = $('Parse Pick & Fetch Article').first().json;\n  const fc = $('Apply Visual Plan').first().json;\n  const r = $('Render Video (Remotion)').first().json;\n  const id = $json.videoId || '';\n  const hook = fc.hook || {};\n  return { values: [[\n    $now.toFormat('yyyy-MM-dd HH:mm'), pick.topic.key, fc.title, pick.category, pick.topic.url || '',\n    $json.decision || '', id ? 'https://youtu.be/' + id : '', id, r.durationSec || '',\n    hook.line || '', hook.score ? hook.score.total : '', ((fc.factCheck || {}).issues || []).length, fc.question || '', r.theme || ''\n  ]] };\n})()) }}",
+        "options": {}
+      },
+      "id": "fa143ed9-567e-408a-8f78-e09673ffede8",
+      "name": "Log to Sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        9120,
+        560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "notes": "Columns: Date | Topic key | Title | Category | Source | Decision | Video URL | Video ID | Duration s | Hook | Hook score /30 | Fact-check fixes | Question | Theme",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Config').first().json.sheetId || 'NOT_SET' }}/values/{{ encodeURIComponent(\"'\" + ($('Config').first().json.planTab || 'Plan') + \"'!A:G\") }}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "id": "85da21c5-cf69-4dc6-81ee-e20e7561c0bb",
+      "name": "Read Content Plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "notes": "Optional. No plan tab = topics are picked automatically.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $('Build Candidates').first().json.plan ? 0 : 1 }}"
+      },
+      "id": "0b1d409a-7aca-4cb9-8525-bec7ce626a4d",
+      "name": "Planned Topic?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        9120,
+        760
+      ],
+      "notes": "0 = today came from the content plan: update its row"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Config').first().json.sheetId || 'NOT_SET' }}/values/{{ encodeURIComponent(\"'\" + ($('Config').first().json.planTab || 'Plan') + \"'!F\" + $('Build Candidates').first().json.plan.row + ':G' + $('Build Candidates').first().json.plan.row) }}?valueInputOption=USER_ENTERED",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[ $json.decision || 'done', $json.videoId ? 'https://youtu.be/' + $json.videoId : '' ]] }) }}",
+        "options": {}
+      },
+      "id": "60717d44-16aa-48f7-831a-6da131c89965",
+      "name": "Update Plan Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        9360,
+        760
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://youtubeanalytics.googleapis.com/v2/reports?ids=channel%3D%3DMINE&startDate=2020-01-01&endDate={{ $now.toFormat('yyyy-MM-dd') }}&metrics=views,averageViewPercentage,averageViewDuration,likes,comments,subscribersGained&dimensions=video&sort=-views&maxResults=200",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Read YouTube Analytics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        300
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "notes": "Views and % watched per video. Needs the yt-analytics.readonly scope on the YouTube credential. Fails harmlessly.",
+      "id": "f04c061f-e86e-4863-82b4-8b64e931c547"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Joins YouTube Analytics (per video) with the history sheet, then:\n//  - writes a short \"what worked\" summary for the topic picker and the script writer\n//  - prepares the rows for the Stats tab\nconst cfg = $('Config').first().json;\nconst toDay = v => {\n  if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);   // Sheets serial\n  const s = String(v || '').trim();\n  const iso = s.match(/^\\d{4}-\\d{2}-\\d{2}/);\n  if (iso) return iso[0];\n  const d = s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})/);\n  return d ? `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}` : '';\n};\nconst PILLAR = {\"business\":\"Business Story\"};\n\n// History sheet: Date | Topic key | Title | Category | Source | Decision | Video URL | Video ID | Duration | Hook | Hook score | Fixes | Question | Theme\nconst byId = {};\n((($('Read Topic History').first().json || {}).values) || []).forEach(r => {\n  const id = String((r && r[7]) || '').trim();\n  if (/^[\\w-]{11}$/.test(id)) byId[id] = {\n    id, date: toDay(r[0]), title: String(r[2] || ''), category: String(r[3] || ''),\n    hook: String(r[9] || ''), hookScore: r[10] === undefined ? '' : r[10], theme: String(r[13] || '')\n  };\n});\n\nconst a = $('Read YouTube Analytics').first().json || {};\nconst apiError = a.error ? String(typeof a.error === 'string' ? a.error : (a.error.message || JSON.stringify(a.error))).slice(0, 300) : '';\nconst cols = (a.columnHeaders || []).map(h => h.name);\nconst get = (r, n) => r[cols.indexOf(n)];\nconst vids = (Array.isArray(a.rows) ? a.rows : [])\n  .map(r => ({\n    ...(byId[get(r, 'video')] || { id: get(r, 'video') }),\n    views: +get(r, 'views') || 0, pct: +get(r, 'averageViewPercentage') || 0, sec: +get(r, 'averageViewDuration') || 0,\n    likes: +get(r, 'likes') || 0, comments: +get(r, 'comments') || 0, subs: +get(r, 'subscribersGained') || 0\n  }))\n  .filter(v => v.title)                                     // only videos this pipeline made\n  .sort((x, y) => (y.date || '').localeCompare(x.date || ''));\n\n// ---- Stats tab rows ----\nconst updated = $now.toFormat('yyyy-MM-dd HH:mm');\nconst statsRows = vids.length ? [\n  ['Video ID', 'Published', 'Title', 'Pillar', 'Theme', 'Hook', 'Hook score', 'Views', 'Avg % watched', 'Avg sec watched', 'Likes', 'Comments', 'Subs gained', 'Updated'],\n  ...vids.map(v => [v.id, v.date, v.title, PILLAR[v.category] || v.category, v.theme, v.hook, v.hookScore,\n    v.views, Math.round(v.pct * 10) / 10, Math.round(v.sec), v.likes, v.comments, v.subs, updated])\n] : [];\n\n// ---- Insights (only once there is enough data to mean something) ----\nconst today = $now.toFormat('yyyy-MM-dd');\nconst age = d => d ? Math.round((Date.parse(today) - Date.parse(d)) / 864e5) : 0;\nconst minViews = cfg.statsMinViews || 30;\nconst ok = vids.filter(v => age(v.date) >= 3 && v.views >= minViews);      // analytics lag ~2 days; tiny samples are noise\nlet insightsPick = '', insightsScript = '';\nif (cfg.learnFromStats !== false && ok.length >= 4) {\n  const r = n => Math.round(n);\n  const q = s => '\"' + String(s).replace(/\\s+/g, ' ').slice(0, 140) + '\"';\n  const groups = {};\n  ok.forEach(v => { const k = PILLAR[v.category] || v.category || 'Other'; (groups[k] = groups[k] || []).push(v.pct); });\n  const byPillar = Object.entries(groups)\n    .map(([k, xs]) => ({ k, avg: xs.reduce((s, x) => s + x, 0) / xs.length, n: xs.length }))\n    .sort((x, y) => y.avg - x.avg)\n    .map(g => `${g.k} ${r(g.avg)}% (${g.n} videos)`).join(', ');\n  const ranked = [...ok].sort((x, y) => y.pct - x.pct);\n  const k = Math.min(3, Math.floor(ranked.length / 2));\n  const best = ranked.slice(0, k), worst = ranked.slice(-k).reverse();\n  const line = v => `- ${r(v.pct)}% watched, ${v.views} views: ${q(v.title)}`;\n  insightsPick = `WHAT HAS WORKED ON THIS CHANNEL (average % of each Short watched; over 100% means people rewatch):\nBy pillar: ${byPillar}\nBest:\n${best.map(line).join('\\n')}\nWeakest:\n${worst.map(line).join('\\n')}\nUse this only as a tie-breaker between equally good candidates: prefer ones closer to the best performers.`;\n  const hline = v => `- ${r(v.pct)}% watched: ${q(v.hook || v.title)}`;\n  insightsScript = `WHAT HAS WORKED ON THIS CHANNEL (average % of the Short watched; higher = viewers stayed):\nStrongest openings:\n${best.map(hline).join('\\n')}\nWeakest openings:\n${worst.map(hline).join('\\n')}\nWrite hooks closer in style to the strongest ones (never copy their words) and avoid what the weakest have in common. Never mention these numbers in the script.`;\n}\n\nreturn [{ json: {\n  analytics: { ok: !apiError, error: apiError, videos: vids.length, usable: ok.length },\n  insightsPick, insightsScript, statsRows\n} }];\n"
+      },
+      "name": "Build Insights",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ],
+      "notes": "What worked (for the LLM prompts) + rows for the Stats tab.",
+      "id": "2502000b-32ea-4e07-84c4-17d34d80face"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst rows = $('Build Insights').first().json.statsRows || [];\nif (!cfg.sheetId || !cfg.statsTab || rows.length < 2) return [];\nreturn [{ json: { range: `'${cfg.statsTab}'!A1:N${rows.length}`, values: rows } }];"
+      },
+      "name": "Prepare Stats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        80
+      ],
+      "id": "3b36f31a-bfeb-45ba-8cb4-cba30f4a4840"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Config').first().json.sheetId || 'NOT_SET' }}/values/{{ encodeURIComponent($json.range) }}?valueInputOption=USER_ENTERED",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: $json.values }) }}",
+        "options": {}
+      },
+      "name": "Write Stats Tab",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        80
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "notes": "Overwrites the Stats tab: Video ID | Published | Title | Pillar | Theme | Hook | Hook score | Views | Avg % watched | Avg sec | Likes | Comments | Subs | Updated",
+      "id": "ab705643-975b-43dc-8de8-d00cdd6d6a78"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Adds more days to the content plan when it is running out. Returns nothing (branch ends) when no refill is needed.\nconst noThinking = (model) => /haiku/.test(model) ? { thinking: { type: 'disabled' } }\n  : /sonnet-5-5/.test(model) ? { thinking: { type: 'between_tools' } }\n  : { output_config: { effort: 'low' } };\nconst cfg = $('Config').first().json;\nconst rf = cfg.planRefill;\nif (!cfg.sheetId || !cfg.planTab || !rf || !rf.days) return [];\nconst values = (($('Read Content Plan').first().json || {}).values) || [];\nif (values.length < 2) return [];                        // no Plan tab yet: nothing to extend\n\nconst toDate = v => {\n  if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);\n  const s = String(v || '').trim();\n  const m = s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s.slice(0, 10);\n};\nconst rows = values.slice(1)\n  .map(v => ({ date: toDate(v[0]), pillar: String(v[2] || '').trim(), topic: String(v[3] || '').trim(), angle: String(v[4] || '').trim(), status: String(v[5] || '').trim() }))\n  .filter(p => /^\\d{4}-\\d{2}-\\d{2}$/.test(p.date) && p.topic && p.pillar);\nif (!rows.length) return [];\nconst today = $now.toFormat('yyyy-MM-dd');\nconst left = rows.filter(p => p.date >= today && !p.status).length;\nif (left >= (rf.whenLeft || 7)) return [];\n\n// Weekly pattern: the pillar used on each weekday in the last two weeks of the plan.\nconst DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];\nconst pattern = {\"Mon\":\"Business Story\",\"Tue\":\"Business Story\",\"Wed\":\"Business Story\",\"Thu\":\"Business Story\",\"Fri\":\"Business Story\",\"Sat\":\"Business Story\",\"Sun\":\"Business Story\"};\nconst dow = d => DAYS[new Date(d + 'T00:00:00Z').getUTCDay()];\n[...rows].sort((a, b) => a.date.localeCompare(b.date)).slice(-14).forEach(p => { pattern[dow(p.date)] = p.pillar; });\n\nconst addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);\nconst last = rows.map(p => p.date).sort().pop();\nlet start = addDays(last, 1);\nif (start < today) start = today;\nconst slots = Array.from({ length: Math.min(rf.days, 31) }, (_, i) => {\n  const date = addDays(start, i), day = dow(date);\n  return { date, day, pillar: pattern[day], news: /^news$/i.test(pattern[day]) };\n});\nconst ask = slots.filter(s => !s.news).map((s, i) => ({ ...s, slot: i + 1 }));\n\nconst histTitles = ((($('Read Topic History').first().json || {}).values) || []).slice(1).map(r => String((r && r[2]) || '')).filter(Boolean);\nconst covered = [...new Set([...rows.filter(p => !/^news$/i.test(p.pillar)).map(p => p.pillar + ': ' + p.topic), ...histTitles])].slice(-150);\nconst examples = rows.filter(p => !/^news$/i.test(p.pillar) && p.angle).slice(0, 4).map(p => `- ${p.pillar} | ${p.topic} | ${p.angle}`).join('\\n');\n\nconst system = \"You plan a YouTube Shorts channel that tells true stories of companies and products that started as something small, strange or failed.\\nTopics must be: true, well documented stories of products and companies with an unlikely start, a failure that turned around, or waste that became valuable. No scandals about living people, no investment topics.\\nFor each slot write:\\n- topic: 2-8 words. Include the exact name of the main subject as its English Wikipedia article is titled, because the script is written from that article.\\n- angle: one sentence (max 25 words) with the most surprising well-documented part of the story.\\nRules: only true stories you are certain about; never repeat or closely overlap an already covered topic; vary the kind of subject from day to day.\\nReply ONLY with JSON: {\\\"items\\\":[{\\\"slot\\\":1,\\\"topic\\\":\\\"...\\\",\\\"angle\\\":\\\"...\\\"}]} with exactly one item per slot, in order.\";\nconst user = `STYLE EXAMPLES:\n${examples || \"- Play-Doh | It was sold to clean soot off wallpaper, until the need for that disappeared.\"}\n\nALREADY COVERED (don't repeat):\n${covered.map(t => '- ' + t).join('\\n') || '- (nothing yet)'}\n\nSLOTS TO FILL:\n${ask.map(s => `${s.slot}. ${s.date} ${s.day}: ${s.pillar}`).join('\\n')}`;\n\nreturn [{ json: {\n  left, slots, ask, covered,\n  request: { model: cfg.scriptModel, max_tokens: 6000, ...noThinking(cfg.scriptModel), system, messages: [{ role: 'user', content: user }] }\n} }];\n"
+      },
+      "name": "Check Plan Length",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -160
+      ],
+      "notes": "Ends here unless the plan has fewer than planRefill.whenLeft open days left.",
+      "id": "ee2f5e6c-88e4-42e7-85ed-28754250d9e5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "9d666de8-ace4-4d72-8f2c-bb9350e761fb",
+      "name": "LLM: Plan Topics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        -160
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the planner's reply into Plan rows. Returns nothing when the reply is unusable (it tries again tomorrow).\nconst prev = $('Check Plan Length').first().json;\nconst cfg = $('Config').first().json;\nconst extractJson = (t) => { t = String(t || '').replace(/```(?:json)?/gi, '').trim(); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('No JSON'); return JSON.parse(t.slice(a, b + 1)); };\nlet items = [];\ntry {\n  items = extractJson((($input.first().json.content) || []).filter(b => b.type === 'text').map(b => b.text).join(' ')).items || [];\n} catch (e) {\n  console.log('Plan refill: unusable reply', e.message);\n}\nif (prev.ask.length && !items.length) return [];\n\nconst norm = s => String(s || '').toLowerCase().replace(/^[^:]*:\\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst seen = new Set(prev.covered.map(norm));\nconst bySlot = {};\nitems.forEach((it, i) => { bySlot[Number(it.slot) || i + 1] = it; });\nconst clean = s => String(s || '').replace(/[<>]/g, '').replace(/\\s+/g, ' ').trim();\n\nconst values = [];\nlet n = 0;\nprev.slots.forEach(s => {\n  if (s.news) { values.push([s.date, s.day, s.pillar, 'Latest tech news (picked automatically)', 'Best technical story of the day from Hacker News, dev.to and Lobsters.', '', '']); return; }\n  n += 1;\n  const it = bySlot[n] || {};\n  const topic = clean(it.topic).slice(0, 80), angle = clean(it.angle).slice(0, 220);\n  if (!topic || seen.has(norm(topic))) return;   // skipped day = topic picked automatically that day\n  seen.add(norm(topic));\n  values.push([s.date, s.day, s.pillar, topic, angle, '', '']);\n});\nif (!values.length) return [];\nreturn [{ json: { range: `'${cfg.planTab}'!A:G`, values, from: prev.slots[0].date, to: prev.slots[prev.slots.length - 1].date } }];\n"
+      },
+      "name": "Parse New Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        -160
+      ],
+      "id": "19c54aa2-2335-47e9-82db-8b2852a7a9fd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Config').first().json.sheetId || 'NOT_SET' }}/values/{{ encodeURIComponent($json.range) }}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: $json.values }) }}",
+        "options": {}
+      },
+      "name": "Append to Plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        -160
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "id": "2a4c622b-f474-41d7-8e27-676f707bb180"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://renderer:3000/notify",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: (() => {\n  const p = $('Parse New Plan').first().json;\n  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n  if (!$json.updates) return '⚠️ <b>Content plan refill failed</b>\\n' + esc(JSON.stringify($json.error || $json).slice(0, 300));\n  return '🗓 <b>Content plan extended</b> (' + p.from + ' to ' + p.to + ')\\n'\n    + p.values.map(v => v[0].slice(5) + ' ' + v[1] + ' · ' + esc(v[2]) + ': ' + esc(v[3])).join('\\n')\n    + '\\n\\nEdit or delete rows in the Plan tab if you want changes.';\n})() }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Telegram: Plan Added",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        -160
+      ],
+      "onError": "continueRegularOutput",
+      "id": "7f0c5f1e-4045-4ad6-83e1-6df1f2df06c6"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decides when the video goes public. Public videos are uploaded as private with a release time (Config.publishHour, IST);\n// if that hour has already passed (or is under 20 minutes away), the video goes public right away.\nconst cfg = $('Config').first().json;\nconst fc = $('Apply Visual Plan').first().json;\nconst h = cfg.publishHour;\nlet out = { uploadPrivacy: fc.privacy, publishAt: '', publishLabel: '' };\nif (fc.privacy === 'public' && h !== null && h !== undefined && h !== '' && !isNaN(Number(h))) {\n  const now = $now.setZone('Asia/Kolkata');\n  const t = now.set({ hour: Math.min(23, Math.max(0, Math.floor(Number(h)))), minute: 0, second: 0, millisecond: 0 });\n  if (now.plus({ minutes: 20 }) < t) out = { uploadPrivacy: 'private', publishAt: t.toUTC().toISO(), publishLabel: t.toFormat('HH:mm') + ' IST' };\n}\nreturn $input.all().map(i => ({ json: { ...i.json, ...out }, binary: i.binary }));\n"
+      },
+      "name": "Publish Time",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8040,
+        300
+      ],
+      "notes": "Public videos: uploaded private with a release time at Config.publishHour (IST).",
+      "id": "1e63017b-7866-494b-843b-5db91841bbac"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Publish Time').first().json;\nconst id = $('Upload to YouTube').first().json.uploadId;\nreturn p.publishAt && id ? [{ json: { id, publishAt: p.publishAt } }] : [];"
+      },
+      "name": "Needs Schedule?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8520,
+        80
+      ],
+      "id": "93d7e9c4-89ea-4575-8e70-e7256cee762f"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://www.googleapis.com/youtube/v3/videos?part=status",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ id: $json.id, status: { privacyStatus: 'private', publishAt: $json.publishAt, selfDeclaredMadeForKids: false, embeddable: true, publicStatsViewable: true, license: 'youtube' } }) }}",
+        "options": {}
+      },
+      "name": "Schedule Publish",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        8760,
+        80
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "Sets the release time (50 quota units).",
+      "id": "2bc1ebfc-7347-40e6-8ac0-78023d35744e"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Which playlist this video belongs to (Config.playlists, by pillar). Returns nothing when playlists are off.\nconst cfg = $('Config').first().json;\nconst name = String(((cfg.playlists || {})[$('Parse Pick & Fetch Article').first().json.category]) || '').trim();\nconst videoId = $('Upload to YouTube').first().json.uploadId;\nreturn name && videoId ? [{ json: { name, videoId } }] : [];\n"
+      },
+      "name": "Pick Playlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8760,
+        -160
+      ],
+      "id": "6eb0cbd1-bfba-4d57-84f7-867f6dc66e28"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "options": {}
+      },
+      "name": "Find Playlists",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        9000,
+        -160
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "id": "fbeb1126-a826-4ae8-818e-1444bcf14127"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Finds the playlist by title. If the lookup failed, stop here (never create a duplicate playlist).\nconst want = $('Pick Playlist').first().json;\nconst r = $input.first().json || {};\nif (r.error || !Array.isArray(r.items)) return [];\nconst norm = s => String(s || '').trim().toLowerCase();\nconst hit = r.items.find(p => norm(p.snippet && p.snippet.title) === norm(want.name));\nreturn [{ json: { name: want.name, videoId: want.videoId, playlistId: hit ? hit.id : '' } }];\n"
+      },
+      "name": "Match Playlist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9240,
+        -160
+      ],
+      "id": "c7eb1a91-f64f-402a-8a85-29976715bf68"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $json.playlistId ? 1 : 0 }}"
+      },
+      "id": "a7612dbb-7c5d-4de0-8240-933062ee0f00",
+      "name": "Playlist Exists?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        9480,
+        -160
+      ],
+      "notes": "0 = no playlist with this name yet: create it. 1 = it exists: add the video"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/youtube/v3/playlists?part=snippet,status",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ snippet: { title: $json.name, description: $json.name + ': one idea per Short, explained in about a minute.' }, status: { privacyStatus: 'public' } }) }}",
+        "options": {}
+      },
+      "name": "Create Playlist",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        9720,
+        -320
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "notes": "Only the first time a pillar has a video (50 quota units).",
+      "id": "252e175e-d05d-441c-8f7d-692ffb904125",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ snippet: { playlistId: $json.id || $('Match Playlist').first().json.playlistId, resourceId: { kind: 'youtube#video', videoId: $('Pick Playlist').first().json.videoId } } }) }}",
+        "options": {}
+      },
+      "name": "Add to Playlist",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        9960,
+        -160
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "",
+          "name": "YouTube - Scrap To Fortune"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "notes": "50 quota units.",
+      "id": "42529db6-c2a0-4116-8c3a-c7c0624c0684"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shorts-topic-business",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "c162ee42-f9f1-441b-825c-fb53eb6912f8",
+      "webhookId": "57a496f7-24d7-43ff-8af6-106b8f24d746",
+      "name": "Telegram request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        800
+      ],
+      "notes": "Called by the renderer when you send \"/short <topic>\" to the bot. Works only while the workflow is Active."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Visual director, step 1: ask Claude which scenes can be shown as an animation from the renderer's catalog.\n// Returns nothing when visuals are off (then \"Visuals Off?\" passes the script straight on).\nconst cfg = $('Config').first().json;\nif (cfg.visualMode === 'off' || Number(cfg.visualMax) === 0) return [];\nconst fc = $input.first().json;\nconst scenes = (fc.script && fc.script.scenes) || [];\nconst max = Math.max(1, Math.min(6, Number(cfg.visualMax) || 2));\nconst model = cfg.visualModel || cfg.factModel || 'claude-sonnet-5-5';\nconst noThinking = (m) => /haiku/.test(m) ? { thinking: { type: 'disabled' } }\n  : /sonnet-5-5/.test(m) ? { thinking: { type: 'between_tools' } }\n  : { output_config: { effort: 'low' } };\n// Same text as catalogText() in renderer/src/visual/spec.ts (the renderer re-validates everything it receives).\nconst CATALOG = \"- toon.scene: Full-screen 3D cartoon: 1-2 people act out what the narration says, in a place. props {place: camp|village|prison|workshop|shop|office|classroom|bathroom, people: 1-2 {who: caveman|man|woman|worker|boss|villager|scholar|knight, hold?: twig|bone|bonebrush|toothbrush|book|letter|box|coin|hammer|cup|phone|clay|bottle|pencil}, actions: 1-5 {by: 0 or 1 (which person), do: enter|run|leave|idle|talk|use|work|pick|give|cheer|jump|sit|fall|throw|surprise, on: 1-3 consecutive words copied exactly from the narration where it happens, show?: ONE emoji for a thought bubble}, shot: follow|close|orbit|wide}. enter = walks in, use = uses the held object, work = hammers or builds, talk = speaks. Put \\\"enter\\\" first for a person who arrives. No beats needed; each action has its own \\\"on\\\" Step names: enter, run, leave, idle, talk, use, work, pick, give, cheer, jump, sit, fall, throw, surprise.\\n- story.evolution: How a thing changed over time, or how raw material becomes a product: 3-6 stages shown one after another, each a big picture with an optional date. props {stages: 3-6 {icon: ONE emoji that shows the thing, label: max 22 characters, when?: a date or period the narration says, max 12 characters, note?: short caption}} Step names: stage, last.\\n- story.journey: Real-world story: something travels between 2-4 places (an order from shop to warehouse to home, a payment from phone to bank). Use for the use case. props {stops: 2-4 {prop, label}, mover: what travels, legs?: one short caption per move}. props: user, phone, laptop, server, database, shop, warehouse, home, bank, cloud, globe, office, card, document, robot, lock. movers: parcel, truck, train, car, plane, packet, letter, coin, person Step names: move, arrive.\\n- data.bars: Bar comparison of 2-5 numbers that the narration says and the source supports. props {bars: 2-5 {label: max 18 characters, value: a plain number, e.g. 2500000}, unit: \\\"\\\" | \\\"$\\\" | \\\"₹\\\" | \\\"€\\\" | \\\"£\\\" | \\\"%\\\"} Step names: bar, last.\\n- geo.locate: World map that flies to 1-4 countries and lights each one up. props {places: 1-4 {country, note?: short caption}} Step names: world, place.\";\nconst system = \"You are the visual director of a YouTube Shorts channel that tells true stories of companies and products that started as something small, strange or failed. Most scenes show text. Some can instead show an ANIMATION from the CATALOG. You choose the component and its inputs; code draws it and works out sizes and positions.\\n\\nRULES\\n- The hook (scene 0) may only use toon.scene, and usually should. Never use a visual on the outro. A wrong picture is worse than none: skip a scene when nothing fits.\\n- Inputs must match the narration exactly: the same names, numbers, dates and order. Never add a fact, date or country the narration does not say.\\n- toon.scene may be used 3-4 times, each with a different place, action or shot; every other component at most twice, and never the same inputs twice.\\n- beats tie the animation to spoken words: {\\\"on\\\": \\\"<2-4 consecutive words copied exactly from that scene's narration>\\\", \\\"do\\\": \\\"<when>\\\"}. \\\"do\\\" is \\\"start\\\" (first step), \\\"end\\\" (final step) or one of the component's Step names (jumps to the next step with that name). In narration order. Leave beats out rather than guess.\\n- toon.scene is the heart of this channel: use it for the hook and for 2-3 scenes where a PERSON does something the narration describes. Pick the place and person closest to the story, give each action the words where it happens, and vary the shot. The first action starts immediately. If no place or object fits the story, show the thing as an emoji in \\\"show\\\" instead of holding a wrong object. Don't use it for abstract scenes.\\n- The growth scene should usually be story.evolution: one stage per step the narration names, with an emoji for the real product or material at that stage.\\n- story.journey only when something physically moves between places.\\n- data.bars only for numbers the narration says.\\n- geo.locate when the story moves to another country.\\n\\nCATALOG\\n\" + CATALOG + '\\n\\nPick at most ' + max + ' scenes. Return ONLY JSON: {\"visuals\": [{\"scene\": <scene index>, \"why\": \"max 10 words\", \"visual\": {\"component\": \"<name>\", \"props\": {...}, \"beats\": [...], \"camera\": \"push\"}}]}';\nconst user = 'SCENES:\\n' + scenes.map((s, i) => JSON.stringify({ index: i, type: s.type, heading: s.heading || '', narration: s.narration })).join('\\n')\n  + (cfg.videoStyle !== 'slides' ? '\\n\\nThis video is a drawn story that already has people and places. Never use toon.scene or anime.scene. Pick only components that show a mechanism, a map or numbers, for at most 3 scenes.' : '');\nreturn [{ json: { visualRequest: { model, max_tokens: 6000, ...noThinking(model), system, messages: [{ role: 'user', content: user }] } } }];\n"
+      },
+      "id": "a5e679ae-5698-488b-8d91-9499c43c2026",
+      "name": "Build Visual Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.visualRequest) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "13e94968-f7bf-4e1e-82f4-1e1422b35803",
+      "name": "LLM: Visual Plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4200,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Visuals are off: hand the fact-checked script straight to \"Apply Visual Plan\".\nconst cfg = $('Config').first().json;\nreturn (cfg.visualMode === 'off' || Number(cfg.visualMax) === 0) ? [$input.first()] : [];\n"
+      },
+      "id": "38b4da33-3b49-4f11-8532-3646d4dea778",
+      "name": "Visuals Off?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4200,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Visual director, step 2: attach the chosen animations to their scenes. Anything doubtful is dropped, and the\n// renderer validates again (a scene whose visual is invalid simply keeps its normal layout).\nconst base = $('Apply Fact-check').first().json;\nconst cfg = $('Config').first().json;\nconst COMPONENTS = [\"toon.scene\",\"story.evolution\",\"story.journey\",\"data.bars\",\"geo.locate\"];\nconst max = Math.max(0, Math.min(6, Number(cfg.visualMax ?? 2)));\nconst scenes = base.script.scenes.map(s => ({ ...s }));\nconst r = $input.first().json || {};\nlet plan = null, error = '';\nif (Array.isArray(r.content)) {\n  const t = r.content.filter(b => b.type === 'text').map(b => b.text).join(' ').replace(/```(?:json)?/gi, '');\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  try { plan = JSON.parse(t.slice(a, b + 1)); } catch (e) { error = 'reply was not JSON'; }\n} else if (r.error) error = String((r.error && r.error.message) || r.error).slice(0, 160);\n\nconst norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\nconst used = [], dropped = [];\nfor (const v of (plan && Array.isArray(plan.visuals) ? plan.visuals : [])) {\n  if (used.length >= max) break;\n  const i = Number(v && v.scene);\n  const sc = Number.isInteger(i) ? scenes[i] : null;\n  const vis = (v && v.visual) || {};\n  if (!sc || (i === 0 && vis.component !== 'toon.scene') || ['takeaway', 'outro'].includes(sc.type) || sc.visual) { dropped.push(`scene ${v && v.scene}: not allowed`); continue; }\n  if (!COMPONENTS.includes(vis.component) || !vis.props || typeof vis.props !== 'object') { dropped.push(`scene ${i}: unknown component ${vis.component}`); continue; }\n  if (cfg.videoStyle !== 'slides' && /^(toon|anime)\\./.test(vis.component)) { dropped.push(`scene ${i}: the story has its own people`); continue; }\n  // beats / event cues must be words that are really spoken in this scene, otherwise the timing is a guess\n  const said = ' ' + norm(sc.narration) + ' ';\n  const spoken = p => typeof p === 'string' && norm(p).length > 1 && said.includes(' ' + norm(p) + ' ');\n  const beats = (Array.isArray(vis.beats) ? vis.beats : []).filter(b => b && spoken(b.on) && typeof b.do === 'string' && /^[a-z0-9()² ]{1,12}$/i.test(b.do)).map(b => ({ on: String(b.on).slice(0, 40), do: b.do })).slice(0, 12);\n  const props = JSON.parse(JSON.stringify(vis.props));\n  for (const k of ['events', 'actions']) if (Array.isArray(props[k])) props[k] = props[k].map(e => { if (e && e.on && !spoken(e.on)) { const x = { ...e }; delete x.on; return x; } return e; });\n  sc.visual = { component: vis.component, props, beats, camera: ['push', 'static', 'focus'].includes(vis.camera) ? vis.camera : 'push' };\n  used.push({ scene: i, component: vis.component, why: String(v.why || '').slice(0, 80) });\n}\nreturn [{ json: { ...base, script: { ...base.script, scenes }, visualPlan: { mode: cfg.visualMode || 'auto', used, dropped, error } } }];\n"
+      },
+      "id": "8f9ad1c3-cb59-4474-86ad-2dedf18a640a",
+      "name": "Apply Visual Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Frame review step 1: only when frameReview is on. Hands the render id on.\nconst cfg = $('Config').first().json;\nif (!cfg.frameReview) return [];\nreturn [{ json: { job: $('Render Video (Remotion)').first().json.id, model: cfg.frameReviewModel || 'claude-haiku-5-5' } }];\n"
+      },
+      "id": "827c9069-5935-4af5-8d76-d35ab4bb6067",
+      "name": "Frame Review On?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Frame review is off: go straight on to \"Apply Frame Review\" (which then adds nothing).\nreturn $('Config').first().json.frameReview ? [] : [$input.first()];\n"
+      },
+      "id": "c601bfa5-27a5-4cc7-8317-1bcc2ae23341",
+      "name": "Frame Review Off?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6120,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://renderer:3000/qc/' + $json.job + '/review-request?model=' + encodeURIComponent($json.model) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c8215044-7db9-4ee9-8418-cf777bfd7adf",
+      "name": "Get Review Frames",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6360,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.reviewRequest || { model: 'claude-haiku-5-5', max_tokens: 1, messages: [] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "402dba77-da7f-43f2-88f0-0a33db416092",
+      "name": "LLM: Frame Review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6600,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Frame review step 2: turn Claude's answer into a short list for the Telegram review.\n// Off, failed or unreadable -> review: null (the approval message just leaves the line out).\nconst cfg = $('Config').first().json;\nlet review = null, error = '';\nif (cfg.frameReview) {\n  const r = $input.first().json || {};\n  if (Array.isArray(r.content)) {\n    const t = r.content.filter(b => b.type === 'text').map(b => b.text).join(' ').replace(/```(?:json)?/gi, '');\n    try {\n      const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));\n      review = (Array.isArray(j.issues) ? j.issues : []).map(x => String(x).slice(0, 160)).slice(0, 5);\n    } catch (e) { error = 'reply was not JSON'; }\n  } else error = String((r.error && (r.error.message || r.error)) || 'no reply').slice(0, 200);\n}\nreturn [{ json: { review, reviewError: error } }];\n"
+      },
+      "id": "68326b72-4ee1-465b-82b9-977f5be6f4cc",
+      "name": "Apply Frame Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6840,
+        200
+      ]
+    },
+    {
+      "id": "972c7277-6d64-402c-8e0f-96f948f5217b",
+      "name": "Build Story Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4680,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Story director, step 1: ask Claude to turn the finished script into a drawn story (places, people, what happens on which word).\n// Returns nothing when Config -> videoStyle is 'slides' (then \"Story Off?\" passes the script straight on).\nconst cfg = $('Config').first().json;\nif (cfg.videoStyle === 'slides') return [];\nconst base = $('Apply Visual Plan').first().json;\nconst model = cfg.storyModel || cfg.visualModel || 'claude-sonnet-5-5';\nconst noThinking = (m) => /haiku/.test(m) ? { thinking: { type: 'disabled' } }\n  : /sonnet-5-5/.test(m) ? { thinking: { type: 'between_tools' } }\n  : { output_config: { effort: 'low' } };\n// Written by scripts/build-story-nodes.mjs from renderer/src/story/auto/spec.ts (the renderer checks the plan again).\nconst system = \"You are the story director of a YouTube Shorts channel. A voiceover script is finished and fact-checked. You decide what the viewer SEES while it plays: one continuous drawn world with a few places and people, where every step of the explanation happens as a picture. Reply with ONE JSON plan. The renderer draws it.\\n\\nGOAL: someone watching with the sound off should still understand the idea. Show the thing happening. Do not decorate, and do not repeat the narration as text.\\n\\nTHE WORLD\\n- 2 to 4 \\\"rooms\\\" (places), used again and again, so the viewer learns where things are. 1 to 4 people in \\\"cast\\\". A person belongs to the rooms that list them in \\\"who\\\" (at most 2 per room).\\n- Give people simple first names only when the script names them or the story needs a \\\"you\\\" figure; otherwise use a role such as \\\"Clerk\\\". Real people from the script keep their real name. Never use a brand's logo or a famous cartoon character.\\n- An OBJECT is one emoji (choose the one that looks most like the real thing) or one of these drawn names: server, database, browser, code, chip, queue, note, letter, box, paper. Never a word that is not in this list.\\n- palette: day | night | sunset | sea | forest (night = tech and mystery, day = everyday life, sunset = history, sea = maps and travel, forest = nature).\\n- room kind: home | office | lab | kitchen | shop | workshop | datacenter | school | hall | field | street | harbor.\\n- cast fields: id, name, skin 1-5 (light to dark), hair black|brown|red|blond|grey|white, style short|bob|bun|curly, top blue|red|green|yellow|purple|orange|teal|white|brown, and optional true/false glasses, beard, coat (lab coat), and hat none|chef|beret.\\n\\nVIEWS: give every scene from 1 to the one before the last exactly one view. Scene 0 (hook) and the last scene (ending) are drawn from \\\"hook\\\" and \\\"next\\\".\\n1. {\\\"scene\\\":N,\\\"view\\\":\\\"room\\\",\\\"room\\\":\\\"<room id>\\\",\\\"beats\\\":[...]}  the camera goes into a place. The main view for story moments.\\n   beats, each with \\\"on\\\" and \\\"do\\\":\\n   show {object, at: table|hand|air|wall|floor, who?}  an object appears (air = big, in the middle; hand = held by who)\\n   change {object, to}  an object that is there turns into another one\\n   remove {object}\\n   many {object}  the place fills up with copies\\n   mood {who, mood: calm|happy|worried|surprised}\\n   act {who, act: rest|point|raise|shrug|reach|cheer}\\n   say {who, text}  speech bubble, max 5 words\\n   label {text, tone: info|good|bad}  one short caption under the place, max 5 words\\n   stamp {text, tone: good|bad}  a verdict, max 3 words, for the peak of the scene\\n   night {} / day {}  the light in the place changes (when the story says night, evening or morning)\\n   boom {}  a burst with a camera shake, for one explosion, crash or shock\\n2. {\\\"scene\\\":N,\\\"view\\\":\\\"wide\\\",\\\"beats\\\":[...]}  the camera pulls back and shows all places. Use it when something travels: send {object, from, to} with room ids, plus label.\\n3. {\\\"scene\\\":N,\\\"view\\\":\\\"page\\\",\\\"title\\\":\\\"max 4 words\\\",\\\"tone\\\":\\\"paper|blue\\\",\\\"draw\\\":{...},\\\"beats\\\":[optional stamp]}  a notebook page for the mechanism, a number or a comparison. draw is one of:\\n   {\\\"kind\\\":\\\"flow\\\",\\\"items\\\":[2-4 {object,text,on}],\\\"broken\\\":<index of the arrow that fails, optional>}  cause and effect, or a path\\n   {\\\"kind\\\":\\\"timeline\\\",\\\"items\\\":[2-5 {when?,object,text,on}]}  how something changed\\n   {\\\"kind\\\":\\\"compare\\\",\\\"left\\\":{title,object,points:[max 3],tone,on},\\\"right\\\":{...}}\\n   {\\\"kind\\\":\\\"number\\\",\\\"value\\\":\\\"the number as digits\\\",\\\"text\\\":\\\"what it means, max 6 words\\\",\\\"object\\\":\\\"...\\\"}\\n   {\\\"kind\\\":\\\"share\\\",\\\"value\\\":9,\\\"total\\\":10,\\\"text\\\":\\\"...\\\"}  9 out of 10 people\\n   {\\\"kind\\\":\\\"bars\\\",\\\"items\\\":[2-4 {text,value,on}],\\\"unit\\\":\\\"...\\\"}\\n   {\\\"kind\\\":\\\"parts\\\",\\\"object\\\":\\\"...\\\",\\\"items\\\":[2-4 {text,on}]}  one thing with its parts or properties called out\\n   {\\\"kind\\\":\\\"list\\\",\\\"items\\\":[2-5 {text,ok:true|false,on}]}  ticks and crosses\\n   {\\\"kind\\\":\\\"code\\\"}  shows the scene's own code or terminal lines\\n4. {\\\"scene\\\":N,\\\"view\\\":\\\"screen\\\"}  plays the ready-made animation listed for that scene (ANIMATION). Use it when that animation is the real explanation. Only for scenes that have one.\\n5. {\\\"scene\\\":N,\\\"view\\\":\\\"recap\\\",\\\"items\\\":[3-4 {object,text (max 2 words),on}],\\\"text\\\":\\\"the lesson, max 7 words\\\"}  once, for the takeaway or the last scene before the ending.\\n\\n\\\"on\\\" = 1 to 3 words copied exactly from that scene's narration: the moment it happens. Keep beats in spoken order. 3 to 6 beats per room scene, so that something changes about every 2 seconds.\\n\\nRULES\\n- Never add a fact. Every number, date, name or claim on screen must be in the script; write numbers as digits.\\n- Change the view often: never three pages in a row, at least half of the scenes in rooms or wide. Go back to a place when the story does.\\n- Do not explain with text what a picture can show. No sentence on screen.\\n- Objects must fit the time and place of the story.\\n\\n\\\"hook\\\": {\\\"small\\\":\\\"max 5 words, sets up the surprise\\\",\\\"big\\\":\\\"the question, max 7 words\\\",\\\"object\\\":\\\"the main object, drawn very large\\\",\\\"also\\\":[0-2 objects beside it]}\\n\\\"next\\\": {\\\"title\\\":\\\"the next topic from the last scene, max 8 words\\\",\\\"object\\\":\\\"...\\\",\\\"icon\\\":\\\"object for the like moment\\\"}\\n\\nReturn ONLY this JSON:\\n{\\\"palette\\\":\\\"...\\\",\\\"hook\\\":{...},\\\"cast\\\":[...],\\\"rooms\\\":[{\\\"id\\\":\\\"...\\\",\\\"name\\\":\\\"max 3 words\\\",\\\"kind\\\":\\\"...\\\",\\\"who\\\":[\\\"<cast id>\\\"],\\\"table\\\":\\\"<object, optional>\\\",\\\"wall\\\":\\\"<object, optional>\\\"}],\\\"scenes\\\":[...],\\\"next\\\":{...}}\";\nconst KEEP = ['heading', 'text', 'value', 'label', 'note', 'bullets', 'steps', 'nodes', 'points', 'left', 'right', 'code', 'command', 'teaser', 'icon'];\nconst line = (s, i) => JSON.stringify({ scene: i, type: s.type, narration: s.narration, ...Object.fromEntries(KEEP.filter(k => s[k] && String(s[k]).length).map(k => [k, s[k]])),\n  ...(s.visual ? { ANIMATION: { component: s.visual.component, props: s.visual.props } } : {}) });\nconst user = 'TITLE: ' + String(base.title || '').replace(/ *#Shorts/i, '') + '\\nTOPIC TYPE: ' + (base.script.category || 'general') + '\\n\\nSCENES (scene 0 is the hook, scene ' + (base.script.scenes.length - 1) + ' is the ending):\\n' + base.script.scenes.map(line).join('\\n');\nreturn [{ json: { storyRequest: { model, max_tokens: 12000, ...noThinking(model), system, messages: [{ role: 'user', content: user }] } } }];\n"
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.storyRequest) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "25cd12d5-db00-4141-8938-ed84ce99650e",
+      "name": "LLM: Story Plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4920,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "fd7c27ee-7a28-4ddf-894a-2d9ad157ba80",
+      "name": "Apply Story Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5160,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Story director, step 2: attach the plan to the script. The renderer checks and repairs it; without a usable plan\n// the video is made of slides, and the Telegram preview says so.\nconst base = $('Apply Visual Plan').first().json;\nconst cfg = $('Config').first().json;\nlet plan = null, error = '';\nif (cfg.videoStyle !== 'slides') {\n  const r = $input.first().json || {};\n  if (Array.isArray(r.content)) {\n    const t = r.content.filter(b => b.type === 'text').map(b => b.text).join(' ').replace(/```(?:json)?/gi, '');\n    try { plan = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch (e) { error = r.stop_reason === 'max_tokens' ? 'the story plan was too long' : 'the story plan was not valid JSON'; }\n    if (plan && !Array.isArray(plan.scenes)) { plan = null; error = 'the story plan had no scenes'; }\n  } else error = String((r.error && r.error.message) || r.error || 'no answer from Claude').slice(0, 120);\n}\nconst script = { ...base.script, ...(plan ? { storyPlan: plan } : {}), ...(error ? { storyError: error } : {}) };\nreturn [{ json: { ...base, script, story: { style: plan ? 'story' : 'slides', error } } }];\n"
+      }
+    },
+    {
+      "id": "2d88ac2a-e5f3-487f-8a2e-0b71ff47a098",
+      "name": "Story Off?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4920,
+        500
+      ],
+      "parameters": {
+        "jsCode": "// Story style is off: hand the script straight to \"Apply Story Plan\" (the video is made of slides).\nconst cfg = $('Config').first().json;\nreturn cfg.videoStyle === 'slides' ? [$input.first()] : [];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule (daily)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read Topic History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Candidates": {
+      "main": [
+        [
+          {
+            "node": "LLM: Pick Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Pick Topic": {
+      "main": [
+        [
+          {
+            "node": "Parse Pick & Fetch Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Pick & Fetch Article": {
+      "main": [
+        [
+          {
+            "node": "LLM: Write Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Write Script": {
+      "main": [
+        [
+          {
+            "node": "Parse Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Script": {
+      "main": [
+        [
+          {
+            "node": "LLM: Fact-check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Fact-check": {
+      "main": [
+        [
+          {
+            "node": "Apply Fact-check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Fact-check": {
+      "main": [
+        [
+          {
+            "node": "Build Visual Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Visuals Off?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Video (Remotion)": {
+      "main": [
+        [
+          {
+            "node": "Approval On?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download MP4": {
+      "main": [
+        [
+          {
+            "node": "Publish Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to YouTube": {
+      "main": [
+        [
+          {
+            "node": "Upload Captions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Needs Schedule?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Topic Used": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Notify",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Planned Topic?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Channel Info": {
+      "main": [
+        [
+          {
+            "node": "Render Video (Remotion)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When called by \"New topic\"": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval On?": {
+      "main": [
+        [
+          {
+            "node": "Frame Review On?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Frame Review Off?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download MP4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send for Approval": {
+      "main": [
+        [
+          {
+            "node": "Check Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Approval": {
+      "main": [
+        [
+          {
+            "node": "Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision": {
+      "main": [
+        [
+          {
+            "node": "Wait 3 min",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download MP4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Topic & Retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Topic (skipped)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 3 min": {
+      "main": [
+        [
+          {
+            "node": "Check Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Topic & Retry": {
+      "main": [
+        [
+          {
+            "node": "Run Again (new topic)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Planned Topic?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Captions": {
+      "main": [
+        [
+          {
+            "node": "Mark Topic Used",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pick Playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Topic History": {
+      "main": [
+        [
+          {
+            "node": "Read Content Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Topic (skipped)": {
+      "main": [
+        [
+          {
+            "node": "Log to Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Planned Topic?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Content Plan": {
+      "main": [
+        [
+          {
+            "node": "Read YouTube Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planned Topic?": {
+      "main": [
+        [
+          {
+            "node": "Update Plan Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read YouTube Analytics": {
+      "main": [
+        [
+          {
+            "node": "Build Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Insights": {
+      "main": [
+        [
+          {
+            "node": "Build Candidates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Stats",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Plan Length",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Stats": {
+      "main": [
+        [
+          {
+            "node": "Write Stats Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Plan Length": {
+      "main": [
+        [
+          {
+            "node": "LLM: Plan Topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Plan Topics": {
+      "main": [
+        [
+          {
+            "node": "Parse New Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse New Plan": {
+      "main": [
+        [
+          {
+            "node": "Append to Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Plan": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Plan Added",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Time": {
+      "main": [
+        [
+          {
+            "node": "Upload to YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Schedule?": {
+      "main": [
+        [
+          {
+            "node": "Schedule Publish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Playlist": {
+      "main": [
+        [
+          {
+            "node": "Find Playlists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Playlists": {
+      "main": [
+        [
+          {
+            "node": "Match Playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Playlist": {
+      "main": [
+        [
+          {
+            "node": "Playlist Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Playlist Exists?": {
+      "main": [
+        [
+          {
+            "node": "Create Playlist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add to Playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Playlist": {
+      "main": [
+        [
+          {
+            "node": "Add to Playlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram request": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Visual Request": {
+      "main": [
+        [
+          {
+            "node": "LLM: Visual Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Visual Plan": {
+      "main": [
+        [
+          {
+            "node": "Apply Visual Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Visuals Off?": {
+      "main": [
+        [
+          {
+            "node": "Apply Visual Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Visual Plan": {
+      "main": [
+        [
+          {
+            "node": "Build Story Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Story Off?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame Review On?": {
+      "main": [
+        [
+          {
+            "node": "Get Review Frames",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Review Frames": {
+      "main": [
+        [
+          {
+            "node": "LLM: Frame Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Frame Review": {
+      "main": [
+        [
+          {
+            "node": "Apply Frame Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame Review Off?": {
+      "main": [
+        [
+          {
+            "node": "Apply Frame Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Frame Review": {
+      "main": [
+        [
+          {
+            "node": "Send for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Story Request": {
+      "main": [
+        [
+          {
+            "node": "LLM: Story Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM: Story Plan": {
+      "main": [
+        [
+          {
+            "node": "Apply Story Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Story Off?": {
+      "main": [
+        [
+          {
+            "node": "Apply Story Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Story Plan": {
+      "main": [
+        [
+          {
+            "node": "Get Channel Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  }
+}
