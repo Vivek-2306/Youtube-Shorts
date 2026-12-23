@@ -1,6 +1,8 @@
 import React, {useMemo} from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
-import {FONT, TYPE, WEIGHT, withAlpha} from '../theme';
+import {FONT, MONO, TYPE, WEIGHT, withAlpha} from '../theme';
+import {HAND} from '../story/kit';
+import type {CaptionVariant} from '../looks/types';
 import type {Word} from '../types';
 import {norm} from '../timing';
 import {springAt} from '../motion';
@@ -57,6 +59,18 @@ const group = (ws: CapWord[], maxWords: number, maxChars: number) => {
   return groups;
 };
 
+// Caption styles, one per look. pill = the classic dark pill with a moving accent box on the spoken word.
+type Style = {font: string; weight: number; scale: number; charW: number; radius: number; box: string; stripe?: boolean; prompt?: string; pop: number;
+  fill?: (a: string) => string; currentText: (a: string) => string; emText: (a: string) => string; text: string; dim: string; shadow: (u: number) => string; stroke?: number; underline?: boolean};
+const dark = (u: number) => `0 ${4 * u}px ${18 * u}px rgba(0,0,0,0.85)`;
+const STYLES: Record<CaptionVariant, Style> = {
+  pill: {font: FONT, weight: WEIGHT.black, scale: 1, charW: 0.58, radius: 24, box: 'rgba(5,8,18,0.55)', pop: 1, fill: (a) => a, currentText: () => '#0b1020', emText: (a) => a, text: '#ffffff', dim: withAlpha('#ffffff', 0.55), shadow: dark},
+  mono: {font: MONO, weight: WEIGHT.bold, scale: 0.86, charW: 0.62, radius: 10, box: 'rgba(8,10,18,0.86)', prompt: '›', pop: 0.4, currentText: (a) => a, emText: (a) => a, text: '#e6edf3', dim: withAlpha('#e6edf3', 0.45), shadow: () => 'none', underline: true},
+  marker: {font: HAND, weight: 400, scale: 1.2, charW: 0.5, radius: 0, box: 'transparent', pop: 0.7, fill: () => 'rgba(255,209,102,0.92)', currentText: () => '#10233d', emText: () => '#ffd166', text: '#f4f8ff', dim: withAlpha('#f4f8ff', 0.6), shadow: dark},
+  lower: {font: FONT, weight: WEIGHT.black, scale: 0.9, charW: 0.58, radius: 4, box: '#f8fafc', stripe: true, pop: 0.5, currentText: (a) => a, emText: (a) => a, text: '#0b1220', dim: withAlpha('#0b1220', 0.45), shadow: () => 'none'},
+  bold: {font: FONT, weight: WEIGHT.black, scale: 1.08, charW: 0.6, radius: 0, box: 'transparent', pop: 1.2, currentText: (a) => a, emText: (a) => a, text: '#ffffff', dim: withAlpha('#ffffff', 0.7), shadow: (u) => `0 ${6 * u}px ${24 * u}px rgba(0,0,0,0.9)`, stroke: 3},
+};
+
 /** Phrase-grouped captions; the spoken word pops in the accent color. */
 export const Captions: React.FC<{
   words: Word[];
@@ -66,11 +80,13 @@ export const Captions: React.FC<{
   offsetFrames: number;
   box: Box;
   u: number;
-}> = ({words, narration, emphasis = [], accent, offsetFrames, box, u}) => {
+  variant?: CaptionVariant; // the look's caption style (pill = the classic one)
+}> = ({words, narration, emphasis = [], accent, offsetFrames, box, u, variant = 'pill'}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const size = TYPE.caption * u;
-  const maxChars = Math.max(10, Math.floor(box.width / (size * 0.58)));
+  const V = STYLES[variant] || STYLES.pill;
+  const size = TYPE.caption * u * V.scale;
+  const maxChars = Math.max(10, Math.floor(box.width / (size * V.charW)));
   const groups = useMemo(() => group(prepare(words, narration, emphasis), 4, maxChars), [words, narration, emphasis, maxChars]);
   if (!groups.length) return null;
   const t = (frame - offsetFrames) / fps;
@@ -101,18 +117,21 @@ export const Captions: React.FC<{
           alignItems: 'baseline',
           columnGap: size * 0.13,
           rowGap: size * 0.1,
-          fontFamily: FONT,
-          fontWeight: WEIGHT.black,
+          fontFamily: V.font,
+          fontWeight: V.weight,
           fontSize: size,
           lineHeight: 1.1,
           letterSpacing: -0.01 * size,
           padding: `${14 * u}px ${28 * u}px`,
-          borderRadius: 24 * u,
-          background: 'rgba(5,8,18,0.55)',
+          borderRadius: V.radius * u,
+          background: V.box,
+          borderLeft: V.stripe ? `${14 * u}px solid ${accent}` : undefined,
+          boxShadow: V.stripe ? `0 ${10 * u}px ${30 * u}px rgba(0,0,0,.35)` : undefined,
           opacity: enter,
-          transform: `translateY(${(1 - enter) * 24 * u}px) scale(${0.94 + 0.06 * enter})`,
+          transform: variant === 'lower' ? `translateX(${(1 - enter) * -40 * u}px)` : `translateY(${(1 - enter) * 24 * u}px) scale(${0.94 + 0.06 * enter})`,
         }}
       >
+        {V.prompt ? <span style={{color: accent, marginRight: size * 0.1}}>{V.prompt}</span> : null}
         {g.map((w, i) => {
           const spoken = t >= w.start - 0.02;
           const current = spoken && t < w.end + 0.05 && !(g[i + 1] && t >= g[i + 1].start - 0.02); // one box at a time
@@ -125,12 +144,15 @@ export const Captions: React.FC<{
                 // same padding on every word, so the moving box never shifts the line
                 padding: `${size * 0.02}px ${size * 0.13}px`,
                 borderRadius: size * 0.18,
-                background: current ? accent : 'transparent',
-                color: current ? '#0b1020' : w.em ? accent : spoken ? '#ffffff' : withAlpha('#ffffff', 0.55),
-                transform: current ? `scale(${0.88 + (w.em ? 0.2 : 0.17) * pop}) rotate(${w.em ? -2 * pop : 0}deg)` : undefined,
+                background: current && V.fill ? V.fill(accent) : 'transparent',
+                color: current ? V.currentText(accent) : w.em ? V.emText(accent) : spoken ? V.text : V.dim,
+                transform: current ? `scale(${0.88 + (w.em ? 0.2 : 0.17) * pop * V.pop}) rotate(${(w.em ? -2 : variant === 'marker' ? -1.5 : 0) * pop}deg)` : undefined,
                 position: 'relative',
                 zIndex: current ? 1 : undefined,
-                textShadow: current ? undefined : `0 ${4 * u}px ${18 * u}px rgba(0,0,0,0.85)`,
+                textShadow: current && V.fill ? undefined : V.shadow(u),
+                WebkitTextStroke: V.stroke ? `${V.stroke * u}px #05070d` : undefined,
+                paintOrder: V.stroke ? 'stroke fill' : undefined,
+                borderBottom: current && V.underline ? `${5 * u}px solid ${accent}` : undefined,
               }}
             >
               {w.display}

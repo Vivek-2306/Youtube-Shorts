@@ -11,8 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY package.json ./
 RUN npm install --no-audit --no-fund
-COPY . .
+# Download Chrome before copying the code, so a code change doesn't download it again (~96 MB)
 RUN npx remotion browser ensure
+COPY . .
 
 EXPOSE 3000
 CMD ["node", "server.js"]

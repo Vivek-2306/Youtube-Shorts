@@ -3,7 +3,8 @@ import {Composition} from 'remotion';
 import {Short} from './Short';
 import type {ShortProps} from './types';
 import {demoProps} from './fixtures/demo';
-import {visualProps} from './fixtures/visuals';
+import {visualProps, visualProps4} from './fixtures/visuals';
+import {LOOK_IDS} from './looks/types';
 
 export const FPS = 30;
 
@@ -28,6 +29,20 @@ export const Root: React.FC = () => {
           durationInFrames={demoProps.totalFrames}
           defaultProps={demoProps as ShortProps}
           calculateMetadata={({props}) => ({durationInFrames: Math.max(30, props.totalFrames)})}
+        />
+      ))}
+      <Composition id="Visuals4Short" component={Short} width={FORMATS.Short.width} height={FORMATS.Short.height} fps={FPS} durationInFrames={visualProps4.totalFrames} defaultProps={visualProps4 as ShortProps} />
+      {/* one preview per look (the demo script drawn in each art direction) */}
+      {LOOK_IDS.filter((l) => l !== 'classic').map((look) => (
+        <Composition
+          key={'Look' + look}
+          id={'Look-' + look}
+          component={Short}
+          width={FORMATS.Short.width}
+          height={FORMATS.Short.height}
+          fps={FPS}
+          durationInFrames={demoProps.totalFrames}
+          defaultProps={{...(demoProps as ShortProps), look}}
         />
       ))}
       {/* visual component gallery (one scene per animated component) */}

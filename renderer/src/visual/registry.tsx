@@ -8,6 +8,9 @@ import {ContextWindow, Embeddings, NeuralNet, Temperature, Tokenizer} from './co
 import {CallStack, CodeTrace, EventLoop} from './components/Prog';
 import {Journey} from './components/Story';
 import {Bars, Evolution, GeoCompare, GeoLocate, GeoTrueSize} from './components/Explain';
+import {DP, Git, Join, Recursion, Sort} from './components/Concepts';
+import {Docker, Dns, Jwt, Kafka, LoadBalancer} from './components/Infra';
+import {Agent, Mcp, Rag} from './components/Agents';
 
 export type VisualDef = {
   Comp: React.FC<VisualProps>;
@@ -56,4 +59,17 @@ export const VISUALS: Record<string, VisualDef> = {
   'geo.trueSize': {Comp: GeoTrueSize, transition: 1.6},
   'geo.locate': {Comp: GeoLocate, transition: 1.2},
   'data.bars': {Comp: Bars, transition: 0.8},
+  'algo.sort': {Comp: Sort, transition: 0.4},
+  'prog.recursion': {Comp: Recursion, transition: 0.45},
+  'algo.dp': {Comp: DP, transition: 0.5},
+  'ai.agent': {Comp: Agent, transition: 0.9},
+  'ai.rag': {Comp: Rag, transition: 1.0},
+  'ai.mcp': {Comp: Mcp, transition: 0.9},
+  'sys.kafka': {Comp: Kafka, transition: 0.6},
+  'sys.loadBalancer': {Comp: LoadBalancer, transition: 0.8},
+  'sys.dns': {Comp: Dns, transition: 1.0},
+  'sec.jwt': {Comp: Jwt, transition: 0.6},
+  'dev.docker': {Comp: Docker, transition: 0.5},
+  'dev.git': {Comp: Git, transition: 0.5},
+  'db.join': {Comp: Join, transition: 0.5},
 };

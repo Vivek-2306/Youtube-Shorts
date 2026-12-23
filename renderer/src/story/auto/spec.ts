@@ -287,7 +287,7 @@ RULES
 - Objects must fit the time and place of the story.
 
 "hook": {"small":"max 5 words, sets up the surprise","big":"the question, max 7 words","object":"the main object, drawn very large","also":[0-2 objects beside it]}
-"next": {"title":"the next topic from the last scene, max 8 words","object":"...","icon":"object for the like moment"}
+"next": {"title":"the last scene's closing line, max 8 words: a short punchline that answers or echoes the hook's question (the video then loops back to the hook)","object":"the object for that line, drawn large","icon":"a second object, used when object is missing"}
 
 Return ONLY this JSON:
 {"palette":"...","hook":{...},"cast":[...],"rooms":[{"id":"...","name":"max 3 words","kind":"...","who":["<cast id>"],"table":"<object, optional>","wall":"<object, optional>"}],"scenes":[...],"next":{...}}`;

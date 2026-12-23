@@ -166,7 +166,28 @@ export const visualDrafts: Draft[] = [
   },
 ];
 
+// Phase 4: concepts that had no animation before (composition "Visuals4Short")
+export const visualDrafts4: Draft[] = [
+  {heading: 'Bubble sort', narration: 'Compare two neighbours. If the left one is bigger, swap them. Keep going and the biggest number bubbles to the end.', visual: {component: 'algo.sort', props: {array: [5, 2, 8, 1, 9, 3], mode: 'bubble'}}},
+  {heading: 'Merge sort', narration: 'Split the list into single numbers. Then merge pairs in order, then bigger groups, until one sorted list is left.', visual: {component: 'algo.sort', props: {array: [38, 27, 43, 3, 9, 82, 10], mode: 'merge'}}},
+  {heading: 'Recursion', narration: 'fib of four calls fib of three and fib of two, and each of those calls smaller ones, until the base case returns one or zero.', visual: {component: 'prog.recursion', props: {fn: 'fib', n: 4}}},
+  {heading: 'Memoization', narration: 'With a memo, fib of five only computes each value once. Every repeated call is answered from the cache.', visual: {component: 'prog.recursion', props: {fn: 'fib', n: 5, memo: true}, beats: [{on: 'repeated call', do: 'cached'}]}},
+  {heading: 'Climbing stairs', narration: 'The ways to reach a stair are the ways to reach the one before plus the two before. Fill the table left to right.', visual: {component: 'algo.dp', props: {problem: 'stairs', n: 6}}},
+  {heading: 'Longest common subsequence', narration: 'When letters match, take the diagonal plus one. Otherwise take the best of top and left.', visual: {component: 'algo.dp', props: {problem: 'lcs', a: 'ABCB', b: 'BDCB'}}},
+  {heading: 'An AI agent', narration: 'The agent thinks, then calls a tool to search flights. It reads the result, then books the cheapest one, and answers.', visual: {component: 'ai.agent', props: {goal: 'Book the cheapest flight to Goa', steps: [{think: 'I need prices first', tool: 'search_flights', input: 'BLR to GOI', result: 'cheapest ₹3,200'}, {think: 'Book the cheapest', tool: 'book', result: 'booked 6E-512'}], answer: 'Booked for ₹3,200'}}},
+  {heading: 'RAG', narration: 'Your question becomes a vector. The closest documents are found and pasted into the prompt, so the model answers from your data.', visual: {component: 'ai.rag', props: {question: 'What is our refund window?', docs: ['Refund policy', 'Shipping times', 'Office hours', 'Returns FAQ'], hits: [0, 3], answer: '30 days from delivery'}}},
+  {heading: 'MCP', narration: 'Claude connects to two MCP servers. Each lists its tools. The model calls query on Postgres and gets five rows back.', visual: {component: 'ai.mcp', props: {host: 'Claude', servers: [{name: 'GitHub', tools: ['list_issues', 'create_pr']}, {name: 'Postgres', tools: ['query', 'schema']}], call: {server: 'Postgres', tool: 'query', input: 'top users', result: '5 rows'}}}},
+  {heading: 'Kafka partitions', narration: 'The key decides the partition, so every event for one user stays in order. Each consumer in the group reads its own partitions.', visual: {component: 'sys.kafka', props: {topic: 'orders', partitions: 3, messages: [{key: 'u1'}, {key: 'u2'}, {key: 'u1'}, {key: 'u3'}, {key: 'u2'}, {key: 'u4'}], consumers: 2}}},
+  {heading: 'Load balancer', narration: 'Requests go to each server in turn. When server B fails its health check, it is taken out and traffic skips it.', visual: {component: 'sys.loadBalancer', props: {servers: ['A', 'B', 'C'], requests: 7, algo: 'roundRobin', fail: {server: 1, at: 4}}, beats: [{on: 'fails its health', do: 'fail'}]}},
+  {heading: 'DNS and a CDN', narration: 'The resolver asks the root, then the com servers, then the name server, and gets the address of the nearest CDN edge.', visual: {component: 'sys.dns', props: {domain: 'shop.com', cdn: true}}},
+  {heading: 'JWT', narration: 'A token is a header, a payload and a signature. Change the role to admin and the signature no longer matches.', visual: {component: 'sec.jwt', props: {claims: [{key: 'sub', value: '42'}, {key: 'role', value: 'user'}], tamper: {key: 'role', value: 'admin'}}, beats: [{on: 'role to admin', do: 'tamper'}]}},
+  {heading: 'Docker layers', narration: 'Every line in the Dockerfile adds a layer. Change the code and only the layers from that line up are rebuilt.', visual: {component: 'dev.docker', props: {layers: ['FROM node:20', 'WORKDIR /app', 'COPY package.json .', 'RUN npm install', 'COPY . .', 'CMD node app.js'], changed: 5, containers: 2}}},
+  {heading: 'Git branches', narration: 'A branch is just a pointer. Commit on feature, switch back to main, then merge, and you get a commit with two parents.', visual: {component: 'dev.git', props: {ops: ['commit add login', 'branch feature', 'commit button', 'commit tests', 'checkout main', 'commit hotfix', 'merge feature']}}},
+  {heading: 'LEFT JOIN', narration: 'For every user, find their orders. Ada has two, Linus has none so he keeps a null, and Grace has one.', visual: {component: 'db.join', props: {left: {name: 'users', cols: ['id', 'name'], rows: [[1, 'Ada'], [2, 'Linus'], [3, 'Grace']]}, right: {name: 'orders', cols: ['user_id', 'item'], rows: [[1, 'book'], [1, 'pen'], [3, 'mug']]}, type: 'left'}}},
+];
+
 export const visualScenes: Scene[] = visualDrafts.map(make);
+export const visualScenes4: Scene[] = visualDrafts4.map(make);
 
 export const visualProps: ShortProps = {
   scenes: visualScenes,
@@ -179,3 +200,5 @@ export const visualProps: ShortProps = {
   musicUrl: null,
   sfx: {},
 };
+
+export const visualProps4: ShortProps = {...visualProps, scenes: visualScenes4, totalFrames: visualScenes4.reduce((n, s) => n + s.durationFrames, 0), category: 'system'};

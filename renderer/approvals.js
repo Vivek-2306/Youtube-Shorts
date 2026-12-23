@@ -82,7 +82,9 @@ function captionFor(o) {
     const issues = all.slice(0, n);
     let c = `🎬 <b>Review new Short</b>\n${esc(o.title)}\n${o.durationSec ? Math.round(o.durationSec) + 's · ' : ''}will upload as <b>${esc(o.privacy || 'private')}</b>`;
     if (o.requested) c += `\n📨 <b>Your Telegram request</b> (🔁 makes a fresh version of it)`;
-    if (o.hook) c += `\n\n🎣 <b>Hook:</b> ${esc(String(o.hook).slice(0, 160))}`;
+    if (o.show) c += `\n\n📺 <b>Show:</b> ${esc(String(o.show).slice(0, 120))}`;
+    if (o.critic && o.critic.score) c += `\n✍️ <b>Script critic:</b> ${o.critic.score}/10${o.critic.edits || o.critic.cut ? ` · ${o.critic.edits} line(s) rewritten${o.critic.cut ? `, ${o.critic.cut} scene(s) cut` : ''}` : ' · kept as written'}`;
+    if (o.hook) c += `${o.show ? '\n' : '\n\n'}🎣 <b>Hook:</b> ${esc(String(o.hook).slice(0, 160))}`;
     if (o.theme) c += `\n🎨 <b>Theme:</b> ${esc(o.theme)}`;
     if (Array.isArray(o.visuals) && o.visuals.length) c += `\n🎞 <b>Animated:</b> ${esc(o.visuals.slice(0, 4).map((v) => String(v).split('.').pop().replace(/([A-Z])/g, ' $1').toLowerCase()).join(', ').slice(0, 120))}`;
     if (o.question) c += `\n💬 <b>Comment question:</b> ${esc(String(o.question).slice(0, 140))}`;

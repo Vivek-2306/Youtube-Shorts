@@ -9,6 +9,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {storyPrompt} from '../renderer/src/story/auto/spec.ts';
+import {TECH_COMPONENTS, catalogText} from '../renderer/src/visual/spec.ts';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../workflows/shorts-factory.json');
 const wf = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -90,6 +91,17 @@ once('Build Visual Request', 'jsCode', "narration: s.narration })).join('\\n');"
   + (cfg.videoStyle !== 'slides' ? '\\n\\nThis video is a drawn story that already has people and places. Never use toon.scene or anime.scene. Pick only components that show a mechanism, a map or numbers, for at most 3 scenes.' : '');`, 'already has people and places');
 once('Apply Visual Plan', 'jsCode', "  // beats / event cues must be", "  if (cfg.videoStyle !== 'slides' && /^(toon|anime)\\./.test(vis.component)) { dropped.push(`scene ${i}: the story has its own people`); continue; }\n  // beats / event cues must be", 'the story has its own people');
 once('Render Video (Remotion)', 'jsonBody', "script: $('Apply Visual Plan')", "script: $('Apply Story Plan')", 'Apply Story Plan');
+
+// The tech visual director's catalog and allowed components always come from renderer/src/visual/spec.ts.
+const setOne = (name, field, re, to) => {
+  const p = node(name).parameters;
+  if ((p[field].match(re) || []).length !== 1) throw new Error(`${name}: expected 1 match for ${re}`);
+  p[field] = p[field].replace(re, () => to);
+};
+setOne('Build Visual Request', 'jsCode', /const CATALOG = "(?:[^"\\]|\\.)*";/, `const CATALOG = ${JSON.stringify(catalogText(TECH_COMPONENTS.filter((c) => c !== 'anime.scene')))};`);
+setOne('Apply Visual Plan', 'jsCode', /const COMPONENTS = \[[^\]]*\];/, `const COMPONENTS = ${JSON.stringify(TECH_COMPONENTS)};`);
+once('Build Visual Request', 'jsCode', '- camera: "focus" for sys.architecture', `- Pick the component made for the concept: sorting → algo.sort; recursion and memoization → prog.recursion; dynamic programming → algo.dp; AI agents and tool use → ai.agent; RAG → ai.rag; MCP → ai.mcp; Kafka, event streams, partitions → sys.kafka; load balancing → sys.loadBalancer; DNS, CDNs, "what happens when you type a URL" → sys.dns; JWT and auth tokens → sec.jwt; Docker images and containers → dev.docker; git branches, merge, rebase → dev.git; SQL joins → db.join. Use sys.architecture only for a system that none of these covers.
+- camera: "focus" for sys.architecture`, 'made for the concept');
 
 const Fn = Object.getPrototypeOf(async function () {}).constructor;
 for (const n of wf.nodes) if (n.parameters.jsCode) new Fn(n.parameters.jsCode); // syntax check

@@ -61,7 +61,8 @@ export type Brand = {
   avatarUrl?: string | null;
 };
 
-export type Sfx = {whoosh?: string | null; pop?: string | null; tick?: string | null; chime?: string | null; buzz?: string | null};
+export type SfxName = 'whoosh' | 'pop' | 'tick' | 'chime' | 'buzz' | 'swish' | 'riser' | 'impact' | 'ding' | 'wrong' | 'typing' | 'click' | 'glitch' | 'stamp' | 'sparkle';
+export type Sfx = Partial<Record<SfxName, string | null>>; // urls; a missing sound is simply not played
 
 export type ShortProps = {
   scenes: Scene[];
@@ -75,4 +76,5 @@ export type ShortProps = {
   story?: string; // a directed story from src/story (one continuous world instead of slides)
   storyPlan?: StoryPlan | null; // an automatic story: places, people and beats (src/story/auto)
   sfx?: Sfx;
+  look?: string; // art direction for slides videos (src/looks): classic, code, blueprint, iso, newsroom
 };
