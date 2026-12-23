@@ -8,6 +8,7 @@ import {catalogText, COMPONENT_NAMES} from '../renderer/src/visual/spec.ts';
 import {ROOT, read, J, scriptPrompt, retention, visualSystem, mapFacts, mapTable, BANNED} from './build-channels.mjs';
 
 const STORY = ['origins', 'maps', 'business'].map((s) => read(`channels/${s}.json`));
+const SHOWS = read('channels/shows.json');   // recurring formats of the tech videos (see the Shows section below)
 const TITLE = {origins: 'Origins', maps: 'Maps', business: 'Business story'};
 const PICK = 'Settings for This Short';
 // readable multi-line text inside the generated code
@@ -26,7 +27,7 @@ const swap = (n, pairs, field = 'jsCode') => {
   node(n).parameters[field] = s;
 };
 // ---- video length: each Settings node has targetSeconds; its prompt holds [SECONDS], [SCENES], [WORDS], ... which "Settings for This Short" fills in
-const TARGET_SECONDS = 82;
+const TARGET_SECONDS = 50; // shorter Shorts keep more viewers to the end (Phase 1); each show gets its own length in Phase 2
 const LONGER = '\nIf the scene count above is higher than the number of steps listed, give the steps with the most to tell a second scene. Never pad or repeat; if the SOURCE has too little for this length, write a shorter script.';
 const sized = (prompt, pairs) => {
   for (const [a, b] of [...pairs, [/STORY ARC \(\d+ to \d+ scenes/, 'STORY ARC ([SCENES] scenes']]) {
@@ -38,11 +39,10 @@ const sized = (prompt, pairs) => {
 };
 const TARGET_LINE = `targetSeconds: ${TARGET_SECONDS},                 // video length to aim for, in seconds (30-160). Words, scenes and limits follow from it`;
 // ---- daily schedule (written into Config -> slots and the Schedule trigger)
+// 2 tech videos a day (13:00 IST for India's lunch break, 21:00 IST = US morning). Story types can come back as slots later.
 const SLOTS = [
-  {publish: 9, type: 'tech'},
-  {publish: 13, type: ['origins', 'business', 'maps']},
-  {publish: 18, type: 'tech'},
-  {publish: 21, type: ['business', 'maps', 'origins']},
+  {publish: 13, type: 'tech'},
+  {publish: 21, type: 'tech'},
 ];
 const MAKE_BEFORE = 2;
 const TECH_ROTATION = ['System design', 'AI', 'DSA', 'System design', 'AI', 'News'];
@@ -73,6 +73,7 @@ Object.assign(node('Run manually'), {
     formFields: {values: [
       {fieldLabel: 'Topic', placeholder: 'e.g. Who invented the zipper?'},
       {fieldLabel: 'Content type', fieldType: 'dropdown', fieldOptions: {values: ['Auto', 'Tech', ...Object.values(TITLE)].map((option) => ({option}))}},
+      {fieldLabel: 'Show', fieldType: 'dropdown', fieldOptions: {values: ['Auto', ...SHOWS.shows.map((x) => x.name)].map((option) => ({option}))}},
       {fieldLabel: 'Angle', placeholder: 'Optional: what should the video focus on?'},
       {fieldLabel: 'Link', placeholder: 'Optional: https://... (the script uses only facts from this page)'},
     ]},
@@ -110,8 +111,9 @@ ${SLOTS.map((x) => `    { publish: ${x.publish}, type: ${typeof x.type === 'stri
     let topic = String(j['Topic'] || '').trim(), url = String(j['Link'] || '').trim();
     if (!url && /^https?:\\/\\/\\S+$/.test(topic)) { url = topic; topic = ''; }     // a link typed as the topic
     if (url && !/^https?:\\/\\//.test(url)) url = 'https://' + url;
-    const type = { 'Tech': 'tech', ${STORY.map((c) => `${J(TITLE[c.slug])}: '${c.slug}'`).join(', ')} }[j['Content type']] || '';
-    return topic || url || type ? { topic, url, type, angle: String(j['Angle'] || '').trim() } : null;
+    const show = (${J(Object.fromEntries(SHOWS.shows.map((x) => [x.name, x.id])))})[j['Show']] || '';   // a show is always tech
+    const type = show ? 'tech' : { 'Tech': 'tech', ${STORY.map((c) => `${J(TITLE[c.slug])}: '${c.slug}'`).join(', ')} }[j['Content type']] || '';
+    return topic || url || type ? { topic, url, type, show, angle: String(j['Angle'] || '').trim() } : null;
   })()
 }}];
 `],
@@ -190,9 +192,10 @@ return [{ json: {
   type: 'tech',
   ${TARGET_LINE}
   theme: 'random',                   // 'random' (never the same twice in a row) | 'category' | midnight, aurora, ember, royal, sakura, ocean, lime, graphite
-  voice: '', rate: '',               // empty = VOICE and TTS_RATE from docker-compose.yml
+  voice: '', rate: '',               // one fixed narrator, e.g. 'en-US-AndrewNeural'. Empty = take turns with "voices"
+  voices: ['en-US-AndrewNeural', 'en-US-BrianNeural', 'en-US-AvaNeural', 'en-US-EmmaNeural'],   // narrators in turn, never the same twice in a row (similar speed, so video length stays right)
   visualMax: ${num('visualMax')},                      // at most this many animated scenes per video, anime scenes included (0-6)
-  animeScenes: ${num('animeScenes')},                    // how many of them may be 3D anime scenes. 0 = no anime
+  animeScenes: 0,                    // how many of them may be 3D anime scenes. 0 = no anime
   youtubeCategoryId: ${J(node('Upload to YouTube').parameters.categoryId)},
   descriptionLine: 'New short explainers every day. Subscribe so you do not miss one.',
   hashtags: ${techTags},
@@ -237,6 +240,17 @@ const type = $input.first().json;
 const same = Object.fromEntries(['theme', 'voice', 'rate'].filter(k => cfg[k]).map(k => [k, cfg[k]]));   // set in Config = used for every type
 const out = { ...cfg, ...type, ...same };
 
+// Narrator: a fixed "voice" wins; otherwise the next one in "voices" (remembered between runs; a retry keeps the same one).
+// Tech videos: "Apply Show" then gives each show its own narrator from the same list (show -> voiceSlot).
+out.voiceFixed = !!out.voice;
+if (!out.voice && Array.isArray(out.voices) && out.voices.length) {
+  const mem = $getWorkflowStaticData('global');
+  const retry = (cfg.excludeKeys || []).length > 0;   // "Run Again (new topic)" passes the topics to skip
+  const at = out.voices.indexOf(mem.lastVoice);
+  out.voice = retry && at >= 0 ? mem.lastVoice : out.voices[(at + 1) % out.voices.length];
+  mem.lastVoice = out.voice;
+}
+
 // Video length. Measured on finished videos: 3.2 spoken words per second plus about 1 second per scene (at a voice rate of +5%).
 const t = Math.round(Math.max(30, Math.min(160, Number(out.targetSeconds) || ${TARGET_SECONDS})));
 const pace = 3.2 * (1 + (parseInt(out.rate || '+5%', 10) || 0) / 100) / 1.05;
@@ -245,6 +259,7 @@ const w = (t - mid * 1.05) * pace, r5 = x => Math.round(x / 5) * 5;
 out.targetSeconds = t;
 out.length = { pace, perScene: 1.05, trimAbove: t + 8, maxSeconds: t + 15 };  // trim the script above the first, refuse longer fact-check edits above the second
 const fill = { '[SECONDS]': t, '[SCENES]': (mid - 1) + ' to ' + (mid + 1), '[SCENES AFTER HOOK]': (mid - 2) + ' to ' + mid, '[WORDS]': r5(w * 0.95) + '-' + r5(w * 1.05) };
+out.scriptTemplate = out.scriptPrompt;                                        // unfilled copy: "Apply Show" fills it again with the show's own length
 for (const [k, v] of Object.entries(fill)) out.scriptPrompt = out.scriptPrompt.split(k).join(String(v));
 return [{ json: out }];`);
 
@@ -461,8 +476,342 @@ for (const t of ['Tech', ...Object.values(TITLE)]) link('Settings: ' + t, PICK);
 link(PICK, 'Build Candidates');
 
 const note = (name, position, width, height, content) => add(name, 'n8n-nodes-base.stickyNote', 1, position, {content, width, height});
-note('Note: start', [-80, -180], 520, 330, '## Start\n**Run manually** opens a form: type a topic, or leave it empty.\n\nTopic given: Claude picks the content type, unless you choose it.\nNo topic: the time slot decides the type (**Config → slots**: 2 tech + 2 stories a day).\n\nYou can also send `/short <topic>` to the Telegram bot (workflow must be Active).');
+note('Note: start', [-80, -180], 520, 330, '## Start\n**Run manually** opens a form: type a topic, or leave it empty.\n\nTopic given: Claude picks the content type, unless you choose it.\nNo topic: the time slot decides the type (**Config → slots**: 2 tech videos a day). For tech, the **Creative Director** then picks the show.\n\nYou can also send `/short <topic>` to the Telegram bot (workflow must be Active).');
 note('Note: types', [2860, -300], 960, 260, '## One settings node per content type\nColours, narrator, topics, style and prompts for each type. Everything after **Settings for This Short** is shared.\n\nTech searches the news first; the other types write from Wikipedia.');
+
+// ==== Shows (channels/shows.json, read at the top): a Creative Director picks one recurring format per tech video, and a critic tightens the script.
+//   Parse Pick & Fetch Article -> Build Director Request -> LLM: Creative Director -> Apply Show -> LLM: Write Script
+//   Parse Script -> Build Critic Request -> LLM: Script Critic -> Apply Critic -> LLM: Fact-check
+// "Apply Show" carries the topic + article on, plus "cfg" = Settings for This Short with the show's own settings on top
+// (length, style, look, narrator, music). Every node after it reads cfg from there.
+{
+  const ids = new Set();
+  const themes = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'renderer/src/themes.json'), 'utf8')));
+  for (const s of SHOWS.shows) {
+    const bad = (m) => { throw new Error(`channels/shows.json, show ${s.id}: ${m}`); };
+    if (!/^[a-z0-9-]+$/.test(s.id || '') || ids.has(s.id)) bad('id must be unique, lowercase, with dashes');
+    ids.add(s.id);
+    if (!s.name || !s.fits) bad('needs name and fits');
+    if (!(s.seconds >= 20 && s.seconds <= 160)) bad('seconds must be 20-160');
+    if (!(s.scenes >= 4 && s.scenes <= 14)) bad('scenes must be 4-14');
+    if (!['slides', 'story'].includes(s.style)) bad("style must be 'slides' or 'story'");
+    if (s.style === 'slides' && s.theme && !themes.includes(s.theme)) bad('unknown theme ' + s.theme);
+    if (s.look && !['classic', 'code', 'blueprint', 'iso', 'newsroom'].includes(s.look)) bad('unknown look ' + s.look + ' (renderer/src/looks)');
+    if (s.style === 'story' && s.palette && !['day', 'night', 'sunset', 'sea', 'forest'].includes(s.palette)) bad('unknown palette ' + s.palette);
+    if (!String(s.arc).startsWith('STORY ARC (')) bad('arc must start with "STORY ARC ("');
+    if (!String(s.hooks).startsWith('HOOKS: ')) bad('hooks must start with "HOOKS: "');
+  }
+}
+// the tech prompt must still have the two parts a show replaces
+{
+  const sp = node('Settings: Tech').parameters.jsCode;
+  for (const [a, b] of [['STORY ARC (', '\n\nSCENE TYPES.'], ['HOOKS: ', '\n\nReturn ONLY valid JSON']]) {
+    if (count(sp, a) !== 1 || !sp.includes(b)) throw new Error('Settings: Tech prompt: cannot find the part between ' + J(a) + ' and ' + J(b));
+  }
+}
+swap('Settings: Tech', [["  type: 'tech',\n", `  type: 'tech',
+  // ---- SHOWS: recurring formats. The Creative Director picks one per video (never one of the last avoidLast).
+  // Edit them in channels/shows.json and rebuild, or here. critic: false switches the script critic off.
+  avoidLast: ${SHOWS.avoidLast ?? 2},
+  critic: true,
+  shows: ${JSON.stringify(SHOWS.shows, null, 2).replace(/\n/g, '\n  ')},
+`]]);
+// the video now loops back into the hook by itself: no like button any more
+for (const n of wf.nodes.filter((x) => x.name.startsWith('Settings: '))) {
+  let c = n.parameters.jsCode;
+  c = c.split('Never ask for a like, follow or subscribe: the video shows a like button by itself').join('Never ask for a like, follow or subscribe');
+  c = c.split('{"type":"outro","heading":"Follow for more","teaser":"optional related topic for a next video, max 8 words",').join('{"type":"outro","heading":"the closing line shown on screen, max 7 words: a punchline that answers the hook",');
+  c = c.split('(never a request to like, follow or subscribe: the video shows a like button by itself)').join('(never a request to like, follow or subscribe)');
+  c = c.split('RETENTION RULES (viewers swipe away the moment a Short gets predictable):\n').join('RETENTION RULES (viewers swipe away the moment a Short gets predictable):\n- First words: the hook\'s first sentence is at most 8 words, and its heading makes sense on the first frame with the sound off.\n- Change the picture: never two scenes of the same type in a row.\n');
+  n.parameters.jsCode = c;
+}
+
+// ---- make room: 3 nodes after "Parse Pick & Fetch Article", 3 after "Parse Script"
+const px = (n) => node(n).position[0];
+const roomAfter = (name) => { const x0 = px(name); for (const n of wf.nodes) if (n.position[0] > x0 && !['n8n-nodes-base.stickyNote'].includes(n.type)) n.position[0] += 720; return x0; };
+const llmNode = (name, position, body) => {
+  const x = structuredClone(node('LLM: Pick Topic'));
+  Object.assign(x, {name, position, onError: 'continueRegularOutput'});
+  x.parameters.jsonBody = `={{ JSON.stringify($json.${body}) }}`;
+  wf.nodes.push(x);
+};
+const NO_THINKING = "const noThinking = (m) => /haiku/.test(m) ? { thinking: { type: 'disabled' } } : /sonnet-5-5/.test(m) ? { thinking: { type: 'between_tools' } } : { output_config: { effort: 'low' } };";
+const READ_JSON = "const readJson = (r) => { const t = ((r && r.content) || []).filter(b => b.type === 'text').map(b => b.text).join(' ').replace(/```(?:json)?/gi, ''); try { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch (e) { return null; } };";
+
+const dx = roomAfter('Parse Pick & Fetch Article'), dy = node('Parse Pick & Fetch Article').position[1];
+code('Build Director Request', [dx + 240, dy], `// Creative Director, step 1: which show fits this topic? Only tech videos have shows (Settings: Tech -> shows).
+const prev = $('Parse Pick & Fetch Article').first().json;
+const cfg = $('${PICK}').first().json;
+const shows = cfg.type === 'tech' && Array.isArray(cfg.shows) ? cfg.shows : [];
+${NO_THINKING}
+const avoid = Number(cfg.avoidLast) || 0;
+const recent = avoid ? ($getWorkflowStaticData('global').recentShows || []).slice(-avoid) : [];   // the last shows used
+const asked = shows.filter(s => cfg.request && s.id === cfg.request.show);   // chosen in the form: that show, whatever was used before
+let eligible = asked.length ? asked : shows.filter(s => !recent.includes(s.id));
+if (!eligible.length) eligible = shows;
+const model = cfg.pickModel || 'claude-haiku-5-5';
+const menu = eligible.map(s => '- ' + s.id + ' (' + s.name + '): ' + s.fits + (s.needsSource ? ' Needs a real source (an article with the facts).' : '')).join('\\n');
+const system = 'You are the creative director of a faceless YouTube Shorts channel for software developers. Every video is an episode of one SHOW (a recurring format). ' +
+  'Pick the ONE show in which this topic makes the most gripping, clear Short. A show only fits when the topic genuinely works in its format; never force a topic into a show. ' +
+  'Then give the angle: the specific situation, question or story this episode is built on. ' +
+  'Reply ONLY with JSON: {"show": "<id>", "angle": "<one sentence, max 25 words>", "why": "<max 12 words>"}';
+const user = 'TOPIC: ' + prev.topic.title + '\\n' + (prev.topic.angle ? 'PLANNED ANGLE: ' + prev.topic.angle + '\\n' : '') +
+  'SOURCE (beginning): ' + (String(prev.article || '').slice(0, 1500) || '(none)') + '\\n\\nSHOWS:\\n' + menu;
+return [{ json: { eligible: eligible.map(s => s.id), directorRequest: shows.length
+  ? { model, max_tokens: 1000, ...noThinking(model), system, messages: [{ role: 'user', content: user }] }
+  : { model, max_tokens: 1, messages: [] } } }];   // not tech: an empty request fails fast and "Apply Show" passes everything on`);
+llmNode('LLM: Creative Director', [dx + 480, dy], 'directorRequest');
+code('Apply Show', [dx + 720, dy], `// Creative Director, step 2: apply the chosen show: its story arc and hooks go into the script prompt, and its length, look,
+// narrator and music go into "cfg", which every later node reads (so one show never looks or sounds like another).
+const prev = $('Parse Pick & Fetch Article').first().json;
+const base = $('${PICK}').first().json;
+const shows = base.type === 'tech' && Array.isArray(base.shows) ? base.shows : [];
+if (!shows.length) return [{ json: { ...prev, cfg: base } }];
+${READ_JSON}
+const o = readJson($input.first().json) || {};
+const mem = $getWorkflowStaticData('global');
+const used = mem.recentShows || [];
+const eligible = shows.filter(s => $('Build Director Request').first().json.eligible.includes(s.id));
+const lru = list => [...list].sort((a, b) => used.lastIndexOf(a.id) - used.lastIndexOf(b.id))[0];   // least recently used
+let show = eligible.find(s => s.id === String(o.show || '').trim()) || lru(eligible);
+let angle = String(o.angle || '').replace(/[<>]/g, '').trim().slice(0, 220);
+
+// Shows built on facts (disasters, numbers) need a source. No article yet: look the topic up on Wikipedia.
+let article = prev.article || '', url = prev.topic.url || '';
+if (show.needsSource && !article) {
+  try {
+    const api = async qs => { const r = await this.helpers.httpRequest({ url: 'https://en.wikipedia.org/w/api.php', qs: { format: 'json', formatversion: 2, redirects: 1, ...qs }, timeout: 15000, headers: { 'User-Agent': 'ShortsBot/1.0' } }); return typeof r === 'string' ? JSON.parse(r) : r; };
+    const q = String(prev.topic.title).replace(/^(DSA|System design|AI)\\s*:\\s*/i, '');
+    const hit = ((((await api({ action: 'query', list: 'search', srsearch: q, srlimit: 1 })).query || {}).search) || [])[0];
+    if (hit) {
+      const p = ((((await api({ action: 'query', prop: 'extracts', explaintext: 1, titles: hit.title })).query || {}).pages) || [])[0] || {};
+      article = String(p.extract || '').split(/\\n==+ (?:See also|References|Notes|Further reading|External links)/)[0].replace(/\\n{2,}/g, '\\n').slice(0, 16000);
+      if (article) url = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(String(p.title || hit.title).replace(/ /g, '_'));
+    }
+  } catch (e) { article = ''; }
+  if (article.length < 800) { article = prev.article || ''; url = prev.topic.url || ''; show = lru(eligible.filter(s => !s.needsSource)) || lru(shows.filter(s => !s.needsSource)); angle = ''; }
+}
+mem.recentShows = [...used, show.id].slice(-12);
+
+// the show's own length (same measured model as "Settings for This Short")
+const t = Math.round(Number(show.seconds) || base.targetSeconds);
+const n = Math.round(Number(show.scenes) || 6);
+const pace = 3.2 * (1 + (parseInt(base.rate || '+5%', 10) || 0) / 100) / 1.05;
+const words = (t - n * 1.05) * pace, r5 = x => Math.round(x / 5) * 5;
+const fill = s => String(s).split('[SECONDS]').join(String(t)).split('[SCENES AFTER HOOK]').join(String(n - 1)).split('[SCENES]').join(String(n))
+  .split('[WORDS]').join(r5(words * 0.95) + '-' + r5(words * 1.05));
+const cut = (s, from, to, put) => { const a = s.indexOf(from), b = s.indexOf(to, a); if (a < 0 || b < 0) throw new Error('Script prompt: cannot find ' + from + ' (Settings: Tech)'); return s.slice(0, a) + put + s.slice(b); };
+let prompt = cut(base.scriptTemplate || base.scriptPrompt, 'STORY ARC (', '\\n\\nSCENE TYPES.', show.arc);
+prompt = cut(prompt, 'HOOKS: ', '\\n\\nReturn ONLY valid JSON', show.hooks);
+prompt = 'THIS VIDEO IS AN EPISODE OF THE SHOW "' + show.name + '". Follow its STORY ARC exactly: the same scenes, in the same order.\\n' + fill(prompt);
+
+const sys = String(prev.request.system || '');
+const system = sys.startsWith(base.scriptPrompt) ? prompt + sys.slice(base.scriptPrompt.length) : prompt + sys;   // + voice, style and retention rules
+let user = String(prev.request.messages[0].content);
+if (article && !prev.article) user = user.replace('SOURCE (may be empty):\\n(none)', 'SOURCE (may be empty):\\n' + article);
+if (angle) user = 'SHOW ANGLE (build the episode on this): ' + angle + '\\n' + user;
+
+const voices = Array.isArray(base.voices) ? base.voices : [];
+const cfg = { ...base,
+  show: { id: show.id, name: show.name, hashtag: show.hashtag || '', arc: fill(show.arc), why: String(o.why || '').slice(0, 100) },
+  label: 'Tech · ' + show.name,
+  targetSeconds: t,
+  length: { pace, perScene: 1.05, trimAbove: t + 8, maxSeconds: t + 15 },
+  videoStyle: show.style || base.videoStyle,
+  visualMax: show.visualMax ?? base.visualMax,
+  theme: show.style === 'slides' && show.theme ? show.theme : base.theme,
+  palette: show.style === 'story' ? (show.palette || '') : '',
+  mood: show.mood || '',
+  look: show.style === 'slides' ? (show.look || 'classic') : '',
+  voice: base.voiceFixed || !voices.length ? base.voice : voices[(Number(show.voiceSlot) || 0) % voices.length],
+  scriptPrompt: prompt
+};
+return [{ json: { ...prev, article, hasSource: !!article, topic: { ...prev.topic, url }, request: { ...prev.request, system, messages: [{ role: 'user', content: user }] }, cfg } }];`);
+wf.connections['Parse Pick & Fetch Article'].main = [[]];
+link('Parse Pick & Fetch Article', 'Build Director Request');
+link('Build Director Request', 'LLM: Creative Director');
+link('LLM: Creative Director', 'Apply Show');
+link('Apply Show', 'LLM: Write Script');
+
+const cx = roomAfter('Parse Script'), cy = node('Parse Script').position[1];
+code('Build Critic Request', [cx + 240, cy], `// Script critic, step 1: a retention editor scores the draft and suggests the smallest fixes (before the fact-check).
+const P = $('Parse Script').first().json;
+const cfg = $('Apply Show').first().json.cfg;
+${NO_THINKING}
+const model = cfg.criticModel || cfg.factModel || 'claude-sonnet-5-5';
+const scenes = (P.script && P.script.scenes) || [];
+const system = 'You are the retention editor of a faceless YouTube Shorts channel for software developers. A draft script is below; scene 0 is the hook, the last scene is the ending.' +
+  (cfg.show ? '\\nThis video is an episode of the show "' + cfg.show.name + '". The show\\'s structure:\\n' + cfg.show.arc : '') + '\\n\\n' +
+  'Score the draft from 1 to 10: how many viewers would watch to the end and share it. Check:\\n' +
+  '1. First words: the hook\\'s first sentence is at most 8 words and makes the viewer need the next one.\\n' +
+  '2. Every scene adds something new. A scene that repeats or pads should be cut.\\n' +
+  '3. Concrete: one running example with real names or numbers, not abstractions.\\n' +
+  '4. One surprise or aha the viewer would repeat to a friend.\\n' +
+  '5. A turn line ("Here\\'s the trick", "But here\\'s the catch") right before the key moment.\\n' +
+  '6. The final sentence answers or echoes the hook, so the replay feels seamless. No request for likes or subscribes.\\n' +
+  '7. Spoken English: short sentences, contractions, no unexplained jargon.\\n' +
+  (cfg.show ? '8. The show\\'s structure is followed.\\n' : '') +
+  '\\nMake the SMALLEST edits that fix real problems: rewrite a scene\\'s narration (and heading if needed), or cut a scene. ' +
+  'Never add facts, numbers or names that are not already in the draft. Keep the key word of every on-screen item in its narration (visuals appear when their words are spoken). ' +
+  'Keep each narration as long as it was or shorter. Never cut scene 0 or the last scene.\\n' +
+  'Return ONLY JSON: {"score": <1-10>, "problems": ["max 12 words each"], "edits": [{"scene": <index>, "narration": "...", "heading": "optional"}], "cut": [<index>]}. With a score of 8 or more, return empty edits and cut.';
+const user = 'DRAFT:\\n' + scenes.map((s, i) => JSON.stringify({ scene: i, type: s.type, heading: s.heading, text: s.text, narration: s.narration })).join('\\n');
+return [{ json: { criticRequest: cfg.critic === false || !scenes.length
+  ? { model, max_tokens: 1, messages: [] }    // off: fails fast, "Apply Critic" keeps the draft
+  : { model, max_tokens: 6000, ...noThinking(model), system, messages: [{ role: 'user', content: user }] } } }];`);
+llmNode('LLM: Script Critic', [cx + 480, cy], 'criticRequest');
+code('Apply Critic', [cx + 720, cy], `// Script critic, step 2: apply its edits (narration and headings only, plus cuts), then hand the script to the fact-check.
+const P = $('Parse Script').first().json;
+${READ_JSON}
+const o = readJson($input.first().json);
+const scenes = ((P.script && P.script.scenes) || []).map(s => ({ ...s }));
+let hooks = (P.hooks || []).map(h => ({ ...h }));
+const critic = { score: o && Number(o.score) || null, problems: (o && Array.isArray(o.problems) ? o.problems : []).map(x => String(x).slice(0, 90)).slice(0, 6), edits: 0, cut: 0 };
+if (o && Number(o.score) < 8) {
+  for (const e of Array.isArray(o.edits) ? o.edits : []) {
+    const s = scenes[e && e.scene];
+    if (!s || typeof e.narration !== 'string' || e.narration.trim().split(/\\s+/).length < 3) continue;
+    s.narration = e.narration.replace(/[*_\`#]/g, '').trim();
+    if (typeof e.heading === 'string' && e.heading.trim()) s.heading = e.heading.trim().slice(0, 90);
+    if (e.scene === 0 && hooks[0]) hooks[0] = { ...hooks[0], narration: s.narration, heading: s.heading };
+    critic.edits++;
+  }
+  const drop = new Set((Array.isArray(o.cut) ? o.cut : []).filter(i => Number.isInteger(i) && i > 0 && i < scenes.length - 1));
+  if (drop.size && scenes.length - drop.size >= 4) { for (const i of [...drop].sort((a, b) => b - a)) scenes.splice(i, 1); critic.cut = drop.size; }
+}
+const content = String(P.factRequest.messages[0].content);
+const head = content.slice(0, content.indexOf('\\n\\nHOOK OPTIONS:\\n'));
+const factUser = head + '\\n\\nHOOK OPTIONS:\\n' + JSON.stringify(hooks) + '\\n\\nSCRIPT:\\n' + JSON.stringify(scenes.slice(1));
+return [{ json: { ...P, hooks, script: { ...P.script, scenes }, critic, factRequest: { ...P.factRequest, messages: [{ role: 'user', content: factUser }] } } }];`);
+wf.connections['Parse Script'].main = [[]];
+link('Parse Script', 'Build Critic Request');
+link('Build Critic Request', 'LLM: Script Critic');
+link('LLM: Script Critic', 'Apply Critic');
+link('Apply Critic', 'LLM: Fact-check');
+
+// ---- everything after "Apply Show" reads the show's settings and its (maybe new) source
+{
+  const after = new Set(), todo = ['LLM: Write Script'];
+  while (todo.length) { const n = todo.pop(); if (after.has(n)) continue; after.add(n); for (const l of ((wf.connections[n] || {}).main || []).flat()) todo.push(l.node); }
+  for (const n of wf.nodes) {
+    if (!after.has(n.name) || ['Build Critic Request', 'Apply Critic'].includes(n.name)) continue;
+    const t = J(n.parameters).split(`$('${PICK}').first().json`).join("$('Apply Show').first().json.cfg")
+      .split("$('Parse Pick & Fetch Article').first().json").join("$('Apply Show').first().json")
+      .split("$('Parse Script').first().json").join("$('Apply Critic').first().json");
+    n.parameters = JSON.parse(t);
+  }
+  for (const n of wf.nodes) if (after.has(n.name) && new RegExp(`\\$\\('(${PICK}|Parse Pick & Fetch Article)'\\)`).test(J(n.parameters))) throw new Error(n.name + ' still reads ' + PICK + ' or Parse Pick directly');
+}
+// story world light from the show; music mood; the show's hashtag
+swap('Send for Approval', [["question: fc.question || '',", "question: fc.question || '', show: (() => { const x = $('Apply Show').first().json.cfg.show; return x ? x.name + (x.why ? ' (' + x.why + ')' : '') : ''; })(), critic: $('Apply Critic').first().json.critic || null,"]], 'jsonBody');
+swap('Build Story Request', [["const user = 'TITLE: '", "const user = (cfg.palette ? 'PALETTE: use \"' + cfg.palette + '\" (chosen by the show).\\n' : '') + 'TITLE: '"]]);
+swap('Apply Story Plan', [["    if (plan && !Array.isArray(plan.scenes)) { plan = null; error = 'the story plan had no scenes'; }", "    if (plan && !Array.isArray(plan.scenes)) { plan = null; error = 'the story plan had no scenes'; }\n    if (plan && cfg.palette) plan.palette = cfg.palette;   // the show's look wins"]]);
+swap('Render Video (Remotion)', [['...(cfg.rate ? { rate: cfg.rate } : {}) },', '...(cfg.rate ? { rate: cfg.rate } : {}), ...(cfg.mood ? { mood: cfg.mood } : {}), ...(cfg.look ? { look: cfg.look } : {}) },']], 'jsonBody');
+swap('Apply Fact-check', [["(base.hashtags || []).slice(0, 1), cat[0], ", "(base.hashtags || []).slice(0, 1), cat[0], ...(cfg.show && cfg.show.hashtag ? [cfg.show.hashtag] : []), "]]);
+note('Note: shows', [dx + 200, dy - 330], 760, 280, '## Shows\n**Creative Director** (Haiku) picks the show for this topic: Guess the Output, What Really Happens, Explained in 40 Seconds, Interview Trap, X vs Y, Tech Disasters, By the Numbers, Myth Busted. Never one of the last `avoidLast`.\n\n**Apply Show** puts the show\'s structure into the script prompt and its length, look, narrator and music into the settings every later node reads. Edit shows in `channels/shows.json`.');
+note('Note: critic', [cx + 200, cy - 330], 760, 240, '## Script critic\nA retention editor (Sonnet) scores the draft 1-10. Below 8 it rewrites lines or cuts filler scenes (never adds facts). The fact-check then checks the result. Off: `critic: false` in **Settings: Tech**.');
+
+// ---- Phase 5: viewer data per show steers the Creative Director ---------------------------------------------
+// History sheet gets 4 more columns (O-R: show, look, voice, critic score). Build Insights scores every show against the
+// channel (channels/shows.json -> learning), writes a Shows table into the Stats tab, and the director sees the scores:
+// strong shows win ties, weak ones rest for a while and then get one more try, new ones get a fair chance.
+{
+  const L = SHOWS.learning || {};
+  for (const k of ['minVideos', 'minChannelVideos', 'restBelow', 'restDays', 'strongAbove']) if (!(Number(L[k]) > 0)) throw new Error('channels/shows.json: learning.' + k + ' must be a positive number');
+  if (!['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].includes(L.reportDay)) throw new Error('channels/shows.json: learning.reportDay must be Sun..Sat');
+  const LEARN = J({minVideos: L.minVideos, minChannelVideos: L.minChannelVideos, restBelow: L.restBelow, restDays: L.restDays, strongAbove: L.strongAbove});
+  const NAMES = J(Object.fromEntries(SHOWS.shows.map((x) => [x.id, x.name])));
+
+  swap('Log to Sheet', [["fc.question || '', r.theme || ''\n  ]] };", `fc.question || '', r.theme || '',
+    ...((sc) => [(sc.show && sc.show.id) || '', sc.look || '', sc.voice || ''])(pick.cfg || {}),
+    (() => { try { const c = $('Apply Critic').first().json.critic; return c && c.score != null ? c.score : ''; } catch (e) { return ''; } })()
+  ]] };`]], 'jsonBody');
+  swap('Read Topic History', [['/values/A:N?', '/values/A:R?']], 'url');
+  swap('Build Insights', [
+    ["// History sheet: Date | Topic key | Title | Category | Source | Decision | Video URL | Video ID | Duration | Hook | Hook score | Fixes | Question | Theme",
+     "// History sheet: Date | Topic key | Title | Category | Source | Decision | Video URL | Video ID | Duration | Hook | Hook score | Fixes | Question | Theme | Show | Look | Voice | Critic"],
+    ["theme: String(r[13] || '')", "theme: String(r[13] || ''), show: String(r[14] || ''), look: String(r[15] || ''), voice: String(r[16] || '')"],
+    ["'Subs gained', 'Updated']", "'Subs gained', 'Updated', 'Show', 'Look', 'Voice']"],
+    ["v.subs, updated])", "v.subs, updated, SHOW_NAMES[v.show] || v.show || '', v.look || '', String(v.voice || '').replace(/^en-\\w+-|Neural$/g, '')])"],
+    ['return [{ json: {\n  analytics:', `// ---- Shows: how each recurring format does against the channel (Phase 5) ----
+const LEARN = ${LEARN};   // from channels/shows.json -> learning
+const med = xs => { const s = xs.filter(x => Number.isFinite(x)).sort((a, b) => a - b); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
+const lastUsed = {};   // every video of a show, published or not
+((($('Read Topic History').first().json || {}).values) || []).forEach(r => { const sh = String((r && r[14]) || ''), d = toDay(r && r[0]); if (sh && d && (!lastUsed[sh] || d > lastUsed[sh])) lastUsed[sh] = d; });
+const tech = ok.filter(v => v.show);
+const basePct = med(tech.map(v => v.pct)) || 1, baseViews = med(tech.map(v => v.views)) || 1;
+const showStats = {};
+for (const id of Object.keys(SHOW_NAMES)) {
+  const xs = tech.filter(v => v.show === id), n = xs.length;
+  const pct = n ? xs.reduce((s, v) => s + v.pct, 0) / n : 0;
+  const views = med(xs.map(v => v.views));
+  const allViews = xs.reduce((s, v) => s + v.views, 0);
+  const subsPer1k = allViews ? xs.reduce((s, v) => s + v.subs, 0) / allViews * 1000 : 0;
+  const score = n ? 0.6 * (pct / basePct) + 0.4 * Math.max(0, 1 + Math.log10(Math.max(1, views) / baseViews)) : null;
+  const rested = age(lastUsed[id]);
+  const status = tech.length < LEARN.minChannelVideos || n < LEARN.minVideos ? 'new'
+    : score < LEARN.restBelow ? (rested >= LEARN.restDays ? 'retry' : 'resting')
+    : score >= LEARN.strongAbove ? 'strong' : 'ok';
+  showStats[id] = { n, pct: Math.round(pct * 10) / 10, views: Math.round(views), subsPer1k: Math.round(subsPer1k * 10) / 10, score: score == null ? null : Math.round(score * 100) / 100, status, last: lastUsed[id] || '' };
+}
+const ranked = Object.entries(showStats).sort((a, b) => (b[1].score ?? -1) - (a[1].score ?? -1));
+const showsTable = [['Show', 'Videos', 'Avg % watched', 'Median views', 'Subs / 1k views', 'Score', 'Status', 'Last video', 'Updated'],
+  ...ranked.map(([id, x]) => [SHOW_NAMES[id], x.n, x.n ? x.pct : '', x.n ? x.views : '', x.n ? x.subsPer1k : '', x.score ?? '', x.status, x.last, updated])];
+const ICON = { strong: '🟢', ok: '⚪', new: '🆕', resting: '😴', retry: '🔁' };
+const showReport = tech.length ? '📺 <b>Shows this week</b> (score 1.0 = channel median, ' + tech.length + ' videos with data)\\n'
+  + ranked.map(([id, x]) => ICON[x.status] + ' ' + SHOW_NAMES[id] + ': ' + (x.n ? x.score + ' · ' + x.pct + '% watched · ' + x.views + ' views (' + x.n + ')' : 'no data yet') + (x.status === 'resting' ? ' · resting' : '')).join('\\n')
+  + '\\n\\n🟢 picked more often · 😴 rests ' + LEARN.restDays + ' days, then gets one more try · 🆕 needs ' + LEARN.minVideos + ' videos first' : '';
+
+return [{ json: {
+  showStats, showsTable, showReport,
+  analytics:`],
+  ]);
+  swap('Build Insights', [["const PILLAR = {", `const SHOW_NAMES = ${NAMES};\nconst PILLAR = {`]]);
+  swap('Prepare Stats', [
+    ["return [{ json: { range: `'${cfg.statsTab}'!A1:N${rows.length}`, values: rows } }];",
+     "const shows = $('Build Insights').first().json.showsTable || [];\nreturn [{ json: { range: `'${cfg.statsTab}'!A1:Q${rows.length}`, values: rows } },\n  ...(shows.length > 1 ? [{ json: { range: `'${cfg.statsTab}'!S1:AA${shows.length}`, values: shows } }] : [])];   // per-show table to the right"],
+  ]);
+
+  // the director sees the scores; resting shows are left out (unless chosen in the form)
+  swap('Build Director Request', [
+    ["let eligible = asked.length ? asked : shows.filter(s => !recent.includes(s.id));\nif (!eligible.length) eligible = shows;",
+     `let stats = {};
+try { stats = $('Build Insights').first().json.showStats || {}; } catch (e) { stats = {}; }   // no analytics yet: every show counts as new
+const fresh = shows.filter(s => !recent.includes(s.id));
+const awake = fresh.filter(s => !stats[s.id] || stats[s.id].status !== 'resting');
+let eligible = asked.length ? asked : awake.length ? awake : fresh;
+if (!eligible.length) eligible = shows;
+const PERF = { strong: x => ' [STRONG with viewers: ' + x.pct + '% watched, score ' + x.score + ']', ok: x => ' [average with viewers: score ' + x.score + ']',
+  new: () => ' [new: not enough data yet, give it a fair chance]', retry: x => ' [back from a rest after a weak run (score ' + x.score + '): one more try if it truly fits]', resting: () => '' };
+const perf = s => stats[s.id] ? PERF[stats[s.id].status](stats[s.id]) : '';`],
+    ["(s.needsSource ? ' Needs a real source (an article with the facts).' : '')).join('\\n');", "(s.needsSource ? ' Needs a real source (an article with the facts).' : '') + perf(s)).join('\\n');"],
+    ["'Then give the angle:", "'Some shows carry notes from real viewer data. When two shows fit about equally well, choose the STRONG one; a new show deserves a fair chance; never pick a show that does not fit just because it performs well. ' +\n  'Then give the angle:"],
+    ["return [{ json: { eligible: eligible.map(s => s.id),", "return [{ json: { eligible: eligible.map(s => s.id), stats,"],
+  ]);
+  swap('Apply Show', [["  show: { id: show.id, name: show.name, hashtag: show.hashtag || '', arc: fill(show.arc), why: String(o.why || '').slice(0, 100) },",
+    "  show: { id: show.id, name: show.name, hashtag: show.hashtag || '', arc: fill(show.arc), why: String(o.why || '').slice(0, 100),\n    perf: (() => { const x = ($('Build Director Request').first().json.stats || {})[show.id]; return !x ? '' : x.status === 'new' ? 'new show' : x.status + ', score ' + x.score; })() },"]]);
+  swap('Send for Approval', [["return x ? x.name + (x.why ? ' (' + x.why + ')' : '') : '';", "return x ? x.name + (x.why ? ' (' + x.why + ')' : '') + (x.perf ? ' · ' + x.perf : '') : '';"]], 'jsonBody');
+
+  // weekly show report on Telegram
+  const [rx, ry] = node('Prepare Stats').position;
+  code('Show Report Due?', [rx, ry + 200], `// Once a week (channels/shows.json -> learning.reportDay): how each show is doing, on Telegram.
+const b = $('Build Insights').first().json;
+if (!b.showReport) return [];
+if ($now.toFormat('ccc') !== ${J(L.reportDay)}) return [];
+const mem = $getWorkflowStaticData('global');
+const today = $now.toFormat('yyyy-MM-dd');
+if (mem.lastShowReport === today) return [];   // two runs a day: report once
+mem.lastShowReport = today;
+return [{ json: { text: b.showReport } }];`);
+  const tg = structuredClone(node('Telegram: Plan Added'));
+  Object.assign(tg, {name: 'Telegram: Show Report', position: [rx + 240, ry + 200]});
+  delete tg.id;
+  tg.parameters.jsonBody = '={{ JSON.stringify({ text: $json.text }) }}';
+  wf.nodes.push(tg);
+  link('Build Insights', 'Show Report Due?');
+  link('Show Report Due?', 'Telegram: Show Report');
+  note('Note: show learning', [rx - 40, ry + 380], 760, 260, '## Shows learn from viewers\\n**Build Insights** scores each show against the channel (1.0 = median; 60% average % watched, 40% views) and writes a **Shows** table next to the Stats tab. The **Creative Director** prefers strong shows when two fit, lets weak ones (below ' + L.restBelow + ') rest ' + L.restDays + ' days before one more try, and gives new shows ' + L.minVideos + ' videos first. Telegram gets a report every ' + L.reportDay + '. Tune it in `channels/shows.json` -> `learning`.');
+}
 
 // ---- new ids: importing this can never overwrite another workflow's nodes
 const uid = (s) => { const h = crypto.createHash('sha256').update('all-in-one:' + s).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; };

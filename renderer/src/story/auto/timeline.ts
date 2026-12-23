@@ -8,6 +8,9 @@ import type {Beat, Item, StoryPlan, View} from './spec';
 export type Timed = Beat & {at: number; scene: number};
 export type Placed = {object: string; spot: 'table' | 'hand' | 'air' | 'wall' | 'floor' | 'many'; slot: number; who?: string; from: number; to: number; swap?: boolean};
 export type Run = {room: string; start: number; end: number; beats: Timed[]; items: Placed[]};
+/** The last frames cross-fade back into the hook picture, so the video loops without a seam. */
+export const LOOP_FRAMES = 16;
+
 export type Timeline = {ends: number[]; beats: Timed[][]; marks: number[][]; runs: Run[]; like: number; next: number; sounds: StorySound[]};
 
 const FAR = 1e9;
@@ -93,23 +96,33 @@ export const buildTimeline = (plan: StoryPlan, scenes: Scene[], starts: number[]
 
   const sounds: StorySound[] = [];
   const s = (frame: number, name: StorySound['name'], volume: number) => { if (!sounds.some((x) => Math.abs(x.frame - frame) < 4)) sounds.push({frame: Math.max(0, Math.round(frame)), name, volume}); };
+  // One build-up per video, timed to land on its biggest moment: the first crash, else the first verdict
+  // after the opening, else a big number. A riser on every beat would wear thin.
+  const all = beats.flat();
+  const peak = all.find((b) => b.do === 'boom')?.at
+    ?? all.find((b) => b.do === 'stamp' && b.scene >= 2)?.at
+    ?? plan.scenes.map((v, i) => (v.view === 'page' && v.draw.kind === 'number' ? marks[i][0] : -1)).find((m) => m > 0);
+  if (peak && peak > 60) s(peak - Math.round(fps * 1.15), 'riser', 0.11);
   plan.scenes.forEach((v, i) => {
-    if (i) s(starts[i] - 4, 'whoosh', 0.17);
+    if (i) s(starts[i] - 4, i % 2 ? 'whoosh' : 'swish', i % 2 ? 0.17 : 0.13); // two different cuts, so the rhythm isn't one repeated sound
     for (const b of beats[i]) {
       if (b.do === 'show') s(b.at, 'pop', 0.18);
       else if (b.do === 'change') s(b.at, 'pop', 0.22);
       else if (b.do === 'remove' || b.do === 'send') s(b.at, 'whoosh', 0.16);
       else if (b.do === 'many') [0, 1, 2, 3].forEach((k) => s(b.at + k * 6, 'pop', 0.12));
-      else if (b.do === 'stamp') s(b.at, b.tone === 'bad' ? 'buzz' : 'chime', 0.2);
+      else if (b.do === 'stamp') { s(b.at, 'stamp', 0.26); s(b.at + 5, b.tone === 'bad' ? 'wrong' : 'ding', 0.16); }
       else if (b.do === 'night' || b.do === 'day') s(b.at, 'whoosh', 0.12);
-      else if (b.do === 'boom') s(b.at, 'buzz', 0.3);
-      else if (b.do === 'say') s(b.at, 'tick', 0.16);
+      else if (b.do === 'boom') s(b.at, 'impact', 0.34);
+      else if (b.do === 'say') s(b.at, 'click', 0.14);
       else if (b.do === 'label') s(b.at, 'tick', 0.1);
     }
-    if (v.view === 'page' && v.draw.kind === 'number') s(marks[i][0], 'chime', 0.2);
+    if (v.view === 'page' && v.draw.kind === 'number') s(marks[i][0], 'ding', 0.18);
+    else if (v.view === 'page' && v.draw.kind === 'code') s(starts[i] + 10, 'typing', 0.12);
     else if (v.view === 'page' || v.view === 'recap') marks[i].forEach((m) => s(m, 'pop', 0.16));
+    if (v.view === 'recap' && v.text) s(marks[i][v.items.length], 'sparkle', 0.14);
   });
-  s(like + 3, 'pop', 0.3);
-  s(next + 4, 'whoosh', 0.16);
+  // the loop: a soft swish as the opening picture returns (see the ending in AutoStory)
+  const total = starts[L] + scenes[L].durationFrames;
+  s(total - LOOP_FRAMES, 'swish', 0.12);
   return {ends, beats, marks, runs, like, next, sounds};
 };

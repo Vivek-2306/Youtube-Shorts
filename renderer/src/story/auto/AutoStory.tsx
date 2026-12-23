@@ -7,11 +7,11 @@ import {useLayout} from '../../layout';
 import type {Scene, Sfx} from '../../types';
 import {VisualScene} from '../../visual/VisualScene';
 import {CORAL, GREEN, HAND, INK, Look, Mood, Person, Pill, Pt, SUN, Stamp, mix, pop, ramp, travel} from '../kit';
-import {Ending, HookTitle, Label, Page, Shade, Sketch, World, camera} from '../stage';
+import {HookTitle, LoopEnd, Label, Page, Shade, Sketch, World, camera} from '../stage';
 import {Defs, LEFT, RIGHT, Terraces, level, roomShot} from '../world';
 import {OPEN_AIR, Place, Table, WORLDS} from './places';
 import {Obj, ObjBox} from './objects';
-import {Placed, Run, Timed, buildTimeline} from './timeline';
+import {LOOP_FRAMES, Placed, Run, Timed, buildTimeline} from './timeline';
 import type {Cast, StoryPlan, Tone, View} from './spec';
 
 const SKIN = ['#f0c4a0', '#e3ab86', '#c98a62', '#a86f4b', '#7a4b33'];
@@ -227,7 +227,7 @@ const PageDraw: React.FC<{v: Extract<View, {view: 'page'}>; f: number; t: number
 export const autoAccent = (plan: StoryPlan) => WORLDS[plan.palette].accent;
 type Props = {plan: StoryPlan; frame: number; fps: number; scenes: Scene[]; starts: number[]; total: number; theme?: string; category?: string; sfx?: Sfx; channel: string};
 
-export const AutoStory: React.FC<Props> = ({plan, frame: f, fps, scenes, starts, category, sfx, theme, channel}) => {
+export const AutoStory: React.FC<Props> = ({plan, frame: f, fps, scenes, starts, total, category, sfx, theme, channel}) => {
   applyTheme(theme); // colours of the embedded animations
   const layout = useLayout();
   const T = React.useMemo(() => buildTimeline(plan, scenes, starts, fps), [plan, scenes, starts.join(), fps]);
@@ -338,14 +338,13 @@ export const AutoStory: React.FC<Props> = ({plan, frame: f, fps, scenes, starts,
               </AbsoluteFill>
             ) : null}
             {v.view === 'end' ? (
-              <Ending f={f} start={starts[i]} like={T.like} next={T.next} shade={w.shade} accent={w.accent} icon={<ObjBox name={v.icon} size={380} f={f} />} title={v.title || 'Something new tomorrow'}>
-                {v.object ? <div style={{display: 'flex', justifyContent: 'center', marginTop: 70}}><ObjBox name={v.object} size={400} f={f} k={pop(f, T.next + 10)} style={{transform: `rotate(${Math.sin(f / 14) * 4}deg)`}} /></div> : null}
-              </Ending>
+              <LoopEnd f={f} start={starts[i]} until={total - LOOP_FRAMES} shade={w.shade} accent={w.accent} icon={<ObjBox name={v.object || v.icon} size={420} f={f} />} title={v.title || ''} />
             ) : null}
           </React.Fragment>
         );
       })}
-      <Hook plan={plan} f={f} out={ramp(f, (starts[1] ?? 1e9) - 8, 18)} shade={w.shade} accent={w.accent} />
+      {/* the hook opens the video and comes back over the last frames, so the end flows into the start when it replays */}
+      <Hook plan={plan} f={f} out={f >= total - LOOP_FRAMES ? 1 - ramp(f, total - LOOP_FRAMES, LOOP_FRAMES - 2) : ramp(f, (starts[1] ?? 1e9) - 8, 18)} shade={w.shade} accent={w.accent} />
     </AbsoluteFill>
   );
 };

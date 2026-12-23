@@ -553,6 +553,28 @@ export const TakeawayScene: React.FC<SceneProps> = ({scene, accent, layout}) => 
   );
 };
 
+// ---------------------------------------------------------------- loop ending
+// The closing line, big and calm. No buttons: the last frames fade into the hook (Short.tsx), so the replay is seamless.
+const closingLine = (scene: SceneProps['scene']) => {
+  const h = String(scene.heading || '').trim();
+  if (h && !/follow|subscribe|like/i.test(h)) return h;
+  const last = String(scene.narration || '').split(/(?<=[.!?])\s+/).filter(Boolean).pop() || '';
+  return last.split(/\s+/).slice(0, 9).join(' ').replace(/[.!?]+$/, '');
+};
+export const LoopOutroScene: React.FC<SceneProps> = ({scene, accent, layout}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const {u, content} = layout;
+  const line = closingLine(scene);
+  const bar = springAt(frame, fps, 10, 'snappy');
+  return (
+    <ContentBox box={content} justify="center" gap={40 * u}>
+      <AnimatedTitle text={line} size={fitFont(line, 96 * u, 60 * u, content.width, 420 * u, 1.08)} accent={accent} emphasis={scene.emphasis} align="center" weight={WEIGHT.black} delay={4} />
+      <div style={{alignSelf: 'center', width: 260 * u * bar, height: 10 * u, borderRadius: 99, background: accent, opacity: 0.9}} />
+    </ContentBox>
+  );
+};
+
 // ---------------------------------------------------------------- outro
 // Frames into the outro when each button is pressed (Short.tsx plays a pop on both). Like is pressed as the voice says it.
 export const outroPress = (scene: SceneProps['scene'], fps: number) => {
@@ -672,5 +694,5 @@ export const SCENES = {
   code: CodeScene,
   terminal: TerminalScene,
   takeaway: TakeawayScene,
-  outro: OutroScene,
+  outro: LoopOutroScene, // OutroScene (like + subscribe buttons) is kept for reference; videos now loop instead
 } as const;

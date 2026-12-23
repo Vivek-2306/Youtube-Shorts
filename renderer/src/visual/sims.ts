@@ -4,6 +4,7 @@
 
 import {SIMS2, STEP_TAGS2} from './sims2';
 import {SIMS3, STEP_TAGS3} from './sims3';
+import {SIMS4, STEP_TAGS4} from './sims4';
 
 export type Step = {caption: string; [k: string]: any};
 type P = Record<string, any>;
@@ -430,5 +431,5 @@ export const STEP_TAGS: Record<string, (s: Step) => string> = {
   'sys.dbIndex': (s) => s.phase,
 };
 
-Object.assign(SIMS, SIMS2, SIMS3);
-Object.assign(STEP_TAGS, STEP_TAGS2, STEP_TAGS3);
+Object.assign(SIMS, SIMS2, SIMS3, SIMS4);
+Object.assign(STEP_TAGS, STEP_TAGS2, STEP_TAGS3, STEP_TAGS4);

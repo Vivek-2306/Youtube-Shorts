@@ -72,6 +72,23 @@ export const Ending: React.FC<{f: number; start: number; like: number; next: num
     </AbsoluteFill>
   );
 };
+/** Loop ending: the closing line with its picture. No "next story" card and no like button: the last frames
+ *  fade back into the hook (AutoStory), so the video replays without a seam instead of giving a reason to swipe. */
+export const LoopEnd: React.FC<{f: number; start: number; until: number; shade: string; accent: string; icon: React.ReactNode; title: React.ReactNode}> = ({f, start, until, shade, accent, icon, title}) => {
+  if (f < start) return null;
+  const k = ramp(f, start + 4, 14);
+  return (
+    <AbsoluteFill style={{opacity: 1 - ramp(f, until, 12)}}>
+      <AbsoluteFill style={{background: `rgba(${shade},.74)`, opacity: ramp(f, start, 14)}} />
+      <div style={{position: 'absolute', left: 70, width: 890, top: 330, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 64, opacity: k, transform: `translateY(${(1 - k) * 60}px)`}}>
+        <div style={{transform: `scale(${1 + 0.04 * Math.sin(f / 10)}) rotate(${Math.sin(f / 16) * 2}deg)`}}>{icon}</div>
+        <div style={{fontFamily: FONT, fontWeight: 900, fontSize: 84, lineHeight: 1.08, letterSpacing: -1, textAlign: 'center', color: '#fff', textWrap: 'balance', textShadow: '0 8px 30px rgba(0,0,0,.6)'}}>
+          <span style={{color: accent}}>{title}</span>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
 /** Hook headline: small line, then the big question. Readable on frame 0. */
 export const HookTitle: React.FC<{small: string; big: string; color?: string}> = ({small, big, color = SUN}) => (
   <div style={{position: 'absolute', left: 60, top: 228, width: 910, fontFamily: FONT, fontWeight: 900, textAlign: 'center', color: '#fff', textShadow: '0 6px 30px rgba(0,0,0,.65)'}}>

@@ -158,19 +158,27 @@ async function fetchAvatar(url, dir, id) {
   }
 }
 
-// Background music: data/music/<mood>/*.mp3 (mood = the script's "mood", else its category: dsa, system,
-// ai, news), a random track from that folder; otherwise data/music/bg.mp3; otherwise none.
+// Background music: data/music/<mood>/*.mp3. Mood = the script's "mood", else the category's default mood
+// (MOOD_OF below), else any mood folder; then data/music/bg.mp3; otherwise none. Never the same track twice in a row.
+const MOODS = ['focus', 'upbeat', 'tense', 'curious', 'chill'];
+const MOOD_OF = {dsa: 'focus', system: 'curious', ai: 'upbeat', news: 'upbeat', origins: 'curious', business: 'upbeat', maps: 'chill'};
+let lastTrack = '';
+const tracks = (sub) => { try { return fs.readdirSync(path.join(DATA, 'music', sub)).filter((f) => /\.(mp3|m4a|wav)$/i.test(f)).map((f) => `${sub}/${f}`); } catch { return []; } };
 function pickMusic(category, mood) {
-  for (const sub of [(str(mood, 20) || '').toLowerCase().replace(/[^a-z0-9-]/g, ''), category].filter(Boolean)) {
-    const dir = path.join(DATA, 'music', sub);
-    try {
-      const files = fs.readdirSync(dir).filter((f) => /\.(mp3|m4a|wav)$/i.test(f));
-      if (files.length) return `${SELF}/files/music/${sub}/${encodeURIComponent(files[Math.floor(Math.random() * files.length)])}`;
-    } catch {}
+  const want = (str(mood, 20) || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  for (const list of [tracks(want), tracks(MOOD_OF[category] || ''), tracks(category || ''), MOODS.flatMap(tracks)]) {
+    const pool = list.length > 1 ? list.filter((t) => t !== lastTrack) : list;
+    if (pool.length) {
+      lastTrack = pool[Math.floor(Math.random() * pool.length)];
+      return `${SELF}/files/music/${lastTrack.split('/').map(encodeURIComponent).join('/')}`;
+    }
   }
   return fs.existsSync(path.join(DATA, 'music', 'bg.mp3')) ? `${SELF}/files/music/bg.mp3` : null;
 }
 
+// Sound effects in data/sfx (scripts/make-sfx.sh builds them). Missing ones are simply not played.
+const LOOKS = ['classic', 'code', 'blueprint', 'iso', 'newsroom']; // src/looks (slides videos only)
+const SFX_NAMES = ['whoosh', 'pop', 'tick', 'chime', 'buzz', 'swish', 'riser', 'impact', 'ding', 'wrong', 'typing', 'click', 'glitch', 'stamp', 'sparkle'];
 const sfxUrl = (name) => (fs.existsSync(path.join(DATA, 'sfx', `${name}.mp3`)) ? `${SELF}/files/sfx/${name}.mp3` : null);
 
 async function doRender(body) {
@@ -247,7 +255,8 @@ async function doRender(body) {
     musicUrl: pickMusic(category, script.mood),
     story: str(script.story, 40), // unknown names fall back to normal scenes
     storyPlan,
-    sfx: Object.fromEntries(['whoosh', 'pop', 'tick', 'chime', 'buzz'].map((n) => [n, sfxUrl(n)])),
+    sfx: Object.fromEntries(SFX_NAMES.map((n) => [n, sfxUrl(n)])),
+    look: isStory ? undefined : LOOKS.includes(body.look || script.look) ? body.look || script.look : 'classic',
   };
 
   // 3) Render
@@ -293,6 +302,7 @@ async function doRender(body) {
     visuals: scenes.map((s) => s.visual?.component).filter(Boolean),
     theme: inputProps.theme || 'category',
     style: isStory ? 'story' : 'slides',
+    look: inputProps.look || null,
     storyNotes: storyNotes.slice(0, 20),
     videoPath: `/files/jobs/${id}/out.mp4`,
     srt,

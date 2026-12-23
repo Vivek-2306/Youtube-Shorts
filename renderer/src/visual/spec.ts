@@ -494,6 +494,156 @@ export const COMPONENTS: Record<string, Def> = {
       return bars.length >= 2 ? {bars, unit: ['$', '₹', '€', '£', '%'].includes(p.unit) ? p.unit : ''} : null;
     },
   },
+
+  // ---------------------------------------------------------------- Phase 4: concepts that had no animation
+  'algo.sort': {
+    doc: 'Sorting animation on bars: bubble (neighbours compared and swapped), insertion (each number slides left into place), selection (smallest swapped to the front) or merge (groups merged bottom-up). props {array: 4-7 numbers, mode: "bubble"|"insertion"|"selection"|"merge"}',
+    normalize: (p) => {
+      const array = nums(p.array, 7);
+      if (array.length < 4) return null;
+      const m = String(p.mode || p.algorithm || '').toLowerCase();
+      const mode = ['bubble', 'insertion', 'selection', 'merge'].find((x) => m.includes(x)) || 'bubble';
+      return {array, mode};
+    },
+  },
+  'prog.recursion': {
+    doc: 'Recursion tree: each call spawns smaller calls down to the base case, then values return up. With memo, repeated calls are answered from the cache (shows why memoization helps). props {fn: "fib"|"factorial"|"sum", n: 2-5 (fib without memo: 2-4), memo?: true|false}',
+    normalize: (p) => {
+      const f = String(p.fn || p.function || '').toLowerCase();
+      const fn = /fib/.test(f) ? 'fib' : /fact/.test(f) ? 'factorial' : /sum/.test(f) ? 'sum' : 'fib';
+      const memo = fn === 'fib' && (p.memo === true || p.memo === 'true');
+      return {fn, n: int(p.n, 2, fn === 'fib' && !memo ? 4 : 5, fn === 'fib' ? 4 : 4), memo};
+    },
+  },
+  'algo.dp': {
+    doc: 'Dynamic programming table filling cell by cell, arrows from the cells each value is built from. problem "fib" or "stairs" (n: 2-9), "coins" (fewest coins: coins: 1-3 values, amount: 3-10) or "lcs" (longest common subsequence: a, b: 2-5 letters each). props {problem, n?, coins?, amount?, a?, b?}',
+    normalize: (p) => {
+      const pr = String(p.problem || '').toLowerCase();
+      if (/lcs|subseq/.test(pr)) {
+        const w = (v: unknown) => txt(v, 5).replace(/\s/g, '').toUpperCase();
+        const a = w(p.a), b = w(p.b);
+        return a.length >= 2 && b.length >= 2 ? {problem: 'lcs', a, b} : null;
+      }
+      if (/coin|change/.test(pr)) {
+        const coins = uniqSorted(nums(p.coins, 3).map((x) => Math.round(x)).filter((x) => x >= 1 && x <= 10));
+        return coins.length ? {problem: 'coins', coins, amount: int(p.amount, 3, 10, 6)} : null;
+      }
+      return {problem: /stair|climb/.test(pr) ? 'stairs' : 'fib', n: int(p.n, 2, 9, 6)};
+    },
+  },
+  'ai.agent': {
+    doc: 'AI agent loop: the model thinks, calls a tool, reads the result, repeats until the goal is met, then answers. props {goal: max 40 chars, steps: 1-3 {think: max 32 chars, tool: short name like "search", input?: max 20 chars, result: max 28 chars}, answer: max 32 chars}',
+    normalize: (p) => {
+      const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 3).map((s: Props) => ({think: txt(s && s.think, 32), tool: txt(s && s.tool, 14).replace(/\s+/g, '_'), input: txt(s && s.input, 20), result: txt(s && s.result, 28)})).filter((s: Props) => s.tool && s.result && s.think);
+      const goal = txt(p.goal, 40), answer = txt(p.answer, 32);
+      return steps.length && goal && answer ? {goal, steps, answer} : null;
+    },
+  },
+  'ai.rag': {
+    doc: 'Retrieval-augmented generation: the question is embedded, the closest documents are found in a vector store, pasted into the prompt, and the model answers from them. props {question: max 40 chars, docs: 3-6 short document titles, hits: 1-3 indexes (0-based) of the relevant docs, answer?: max 36 chars}',
+    normalize: (p) => {
+      const docs = (Array.isArray(p.docs) ? p.docs : []).map((d: unknown) => txt(typeof d === 'object' && d ? (d as Props).title : d, 22)).filter(Boolean).slice(0, 6);
+      const question = txt(p.question, 40);
+      if (docs.length < 3 || !question) return null;
+      let hits = [...new Set((Array.isArray(p.hits) ? p.hits : []).map((h: unknown) => (typeof h === 'number' ? h : docs.findIndex((d: string) => d.toLowerCase() === txt(h, 22).toLowerCase()))).filter((h: number) => h >= 0 && h < docs.length))].slice(0, 3) as number[];
+      if (!hits.length) hits = [0];
+      return {question, docs, hits, answer: txt(p.answer, 36)};
+    },
+  },
+  'ai.mcp': {
+    doc: 'Model Context Protocol: an AI app (host) connects to MCP servers, each lists its tools, the model calls one tool and gets the result back. props {host: max 14 chars (e.g. "Claude"), servers: 1-3 {name: max 12 chars, tools: 1-3 short names}, call: {server: one of the names, tool: one of its tools, input?: max 18 chars, result: max 26 chars}}',
+    normalize: (p) => {
+      const servers = (Array.isArray(p.servers) ? p.servers : []).slice(0, 3).map((s: Props) => ({name: txt(s && s.name, 12), tools: (Array.isArray(s && s.tools) ? s.tools : []).map((t: unknown) => txt(t, 14).replace(/\s+/g, '_')).filter(Boolean).slice(0, 3)})).filter((s: Props) => s.name && s.tools.length);
+      const c = (p.call && typeof p.call === 'object' ? p.call : {}) as Props;
+      const server = servers.find((s: Props) => s.name.toLowerCase() === txt(c.server, 12).toLowerCase()) || servers[0];
+      if (!server) return null;
+      const tool = server.tools.find((t: string) => t.toLowerCase() === txt(c.tool, 14).replace(/\s+/g, '_').toLowerCase()) || server.tools[0];
+      const result = txt(c.result, 26);
+      return result ? {host: txt(p.host, 14) || 'AI app', servers, call: {server: server.name, tool, input: txt(c.input, 18), result}} : null;
+    },
+  },
+  'sys.kafka': {
+    doc: 'Kafka topic: producers send messages, the key picks the partition (same key → same partition, in order), each partition is an append-only log with offsets, and a consumer group splits the partitions. props {topic: max 14 chars, partitions: 2-3, messages: 3-7 {key: max 8 chars, value?: max 10 chars}, consumers: 1-3}',
+    normalize: (p) => {
+      const messages = (Array.isArray(p.messages) ? p.messages : []).slice(0, 7).map((m: unknown) => (typeof m === 'object' && m ? {key: txt((m as Props).key, 8), value: txt((m as Props).value, 10)} : {key: txt(m, 8), value: ''})).filter((m: Props) => m.key);
+      if (messages.length < 3) return null;
+      const partitions = int(p.partitions, 2, 3, 3);
+      return {topic: txt(p.topic, 14) || 'events', partitions, messages, consumers: int(p.consumers, 1, Math.min(3, partitions), 2)};
+    },
+  },
+  'sys.loadBalancer': {
+    doc: 'Load balancer spreading requests over servers: round robin (in turn), least connections, or hash (the same user always goes to the same server); optionally a server fails its health check and is taken out. props {servers: 2-4 short names, requests: 4-9, algo: "roundRobin"|"leastConn"|"hash", fail?: {server: 0-based index, at: request number}}',
+    normalize: (p) => {
+      let servers = (Array.isArray(p.servers) ? p.servers : []).map((s: unknown) => txt(s, 10)).filter(Boolean).slice(0, 4);
+      if (servers.length < 2) servers = Array.from({length: int(p.servers, 2, 4, 3)}, (_, i) => `server ${i + 1}`);
+      const a = String(p.algo || p.algorithm || '').toLowerCase();
+      const algo = /least/.test(a) ? 'leastConn' : /hash|sticky|ip/.test(a) ? 'hash' : 'roundRobin';
+      const f = p.fail && typeof p.fail === 'object' ? (p.fail as Props) : null;
+      const requests = int(p.requests, 4, 9, 6);
+      const fail = f && Number.isFinite(num(f.server)) ? {server: int(f.server, 0, servers.length - 1, 0), at: int(f.at, 2, requests, Math.ceil(requests / 2))} : null;
+      return {servers, requests, algo, fail};
+    },
+  },
+  'sys.dns': {
+    doc: 'DNS lookup: browser → resolver → root → TLD → the domain\'s name server → IP address, then cached; with cdn, the IP is the nearest CDN edge that serves a cached copy (and fetches from the origin on a miss). props {domain: e.g. "example.com", ip?: the address if the narration says one, cdn?: true|false}',
+    normalize: (p) => {
+      const domain = txt(p.domain, 24).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)) return null;
+      const ip = /^\d{1,3}(\.\d{1,3}){3}$/.test(txt(p.ip, 15)) ? txt(p.ip, 15) : '';
+      return {domain, ip, cdn: p.cdn === true || p.cdn === 'true'};
+    },
+  },
+  'sec.jwt': {
+    doc: 'JSON Web Token: header + payload (claims, only encoded) + signature (HMAC with the server secret) joined by dots; the server verifies the signature; if someone edits a claim the signature no longer matches and the token is rejected. props {claims: 2-4 {key: max 8 chars, value: max 12 chars}, tamper?: {key, value} (a claim changed by an attacker)}',
+    normalize: (p) => {
+      const raw = Array.isArray(p.claims) ? p.claims.map((c: Props) => [c && c.key, c && c.value]) : p.claims && typeof p.claims === 'object' ? Object.entries(p.claims) : [];
+      const claims = raw.map(([k, v]: unknown[]) => [txt(k, 8).replace(/[^\w]/g, ''), txt(v, 12).replace(/"/g, '')]).filter(([k, v]: string[]) => k && v).slice(0, 4);
+      if (claims.length < 2) return null;
+      const t = p.tamper && typeof p.tamper === 'object' ? (p.tamper as Props) : null;
+      const tk = t ? claims.find(([k]: string[]) => k.toLowerCase() === txt(t.key, 8).toLowerCase()) : null;
+      const tv = t ? txt(t.value, 12).replace(/"/g, '') : '';
+      return {claims, tamper: tk && tv && tv !== tk[1] ? [tk[0], tv] : null};
+    },
+  },
+  'dev.docker': {
+    doc: 'Docker image layers: each Dockerfile line adds a read-only layer, the stack is the image, containers run from it with their own writable layer; on a rebuild, layers before the changed line come from cache and the rest are rebuilt. props {layers: 3-6 Dockerfile lines (max 30 chars, e.g. "FROM node:20", "COPY . ."), changed?: 1-based line that changed, containers?: 1-3}',
+    normalize: (p) => {
+      const layers = (Array.isArray(p.layers) ? p.layers : []).map((l: unknown) => txt(l, 30)).filter((l: string) => /^[A-Z]+\s/.test(l)).slice(0, 6);
+      if (layers.length < 3) return null;
+      const changed = Number.isFinite(num(p.changed)) ? int(p.changed, 2, layers.length, layers.length) : 0;
+      return {layers, changed, containers: int(p.containers, 1, 3, 2)};
+    },
+  },
+  'dev.git': {
+    doc: 'Git commit graph: commits, branches (just pointers), switching, merge (a commit with two parents) or rebase (commits copied on top, a straight line). props {ops: 3-9 items like "commit login form", "branch feature", "checkout main", "merge feature", "rebase main"} (starts on main with one commit)',
+    normalize: (p) => {
+      const ops: {op: string; arg: string}[] = [];
+      for (const o of Array.isArray(p.ops) ? p.ops.slice(0, 9) : []) {
+        const m = /^\s*(?:git\s+)?(commit|branch|checkout|switch|merge|rebase)\b\s*(-[mbc]\s*)?["']?([^"']*)["']?\s*$/i.exec(txt(o, 40));
+        if (!m) continue;
+        const verb = m[1].toLowerCase(), flag = (m[2] || '').trim();
+        const op = (verb === 'checkout' || verb === 'switch') && /^-[bc]$/.test(flag) ? 'branch' : verb === 'switch' ? 'checkout' : verb;
+        m[2] = m[3];
+        const arg = txt(m[2], op === 'commit' ? 16 : 12).replace(op === 'commit' ? /$^/ : /\s+/g, '-') || (op === 'commit' ? 'change' : '');
+        if (arg) ops.push({op, arg});
+      }
+      return ops.length >= 3 ? {ops} : null;
+    },
+  },
+  'db.join': {
+    doc: 'SQL join: for each row of the left table, matching rows of the right table (same key) are found and combined; INNER keeps only matches, LEFT keeps every left row (NULL when nothing matches). props {left: {name, cols: [key, column], rows: 2-5 [key, value]}, right: same shape (same key column first), type: "inner"|"left"}',
+    normalize: (p) => {
+      const table = (t: unknown) => {
+        const o = (t && typeof t === 'object' ? t : {}) as Props;
+        const cols = (Array.isArray(o.cols) ? o.cols : Array.isArray(o.columns) ? o.columns : []).map((c: unknown) => txt(c, 10)).slice(0, 2);
+        const rows = (Array.isArray(o.rows) ? o.rows : []).map((r: unknown) => (Array.isArray(r) ? r.slice(0, 2).map((x) => txt(x, 10)) : [])).filter((r: string[]) => r.length === 2 && r[0] && r[1]).slice(0, 5);
+        return cols.length === 2 && rows.length >= 2 ? {name: txt(o.name, 12) || 'table', cols, rows} : null;
+      };
+      const left = table(p.left), right = table(p.right);
+      if (!left || !right) return null;
+      return {left, right, type: /left/i.test(String(p.type)) ? 'left' : 'inner'};
+    },
+  },
 };
 
 export const COMPONENT_NAMES = Object.keys(COMPONENTS);
@@ -530,7 +680,30 @@ export const BEAT_TAGS: Record<string, string[]> = {
   'geo.trueSize': ['map', 'shrink', 'result'],
   'geo.locate': ['world', 'place'],
   'data.bars': ['bar', 'last'],
+  'algo.sort': ['compare', 'swap', 'pick', 'place', 'split', 'merge', 'done'],
+  'prog.recursion': ['call', 'return', 'cached', 'done'],
+  'algo.dp': ['base', 'fill', 'result'],
+  'ai.agent': ['goal', 'think', 'act', 'observe', 'answer'],
+  'ai.rag': ['ask', 'embed', 'search', 'context', 'answer'],
+  'ai.mcp': ['connect', 'list', 'call', 'result', 'answer'],
+  'sys.kafka': ['produce', 'assign', 'consume', 'done'],
+  'sys.loadBalancer': ['route', 'fail', 'done'],
+  'sys.dns': ['ask', 'root', 'tld', 'auth', 'answer', 'connect', 'hit', 'miss', 'cache'],
+  'sec.jwt': ['header', 'payload', 'sign', 'token', 'verify', 'tamper', 'reject'],
+  'dev.docker': ['layer', 'image', 'run', 'cached', 'rebuild'],
+  'dev.git': ['commit', 'branch', 'checkout', 'merge', 'rebase'],
+  'db.join': ['match', 'nomatch', 'result'],
 };
+
+/** Components the tech visual director may choose from (the other channels list their own in channels/*.json). */
+export const TECH_COMPONENTS = [
+  'algo.binarySearch', 'algo.linearSearch', 'algo.twoPointers', 'algo.slidingWindow', 'algo.bigO', 'algo.sort', 'algo.dp',
+  'ds.hashMap', 'ds.stack', 'ds.queue', 'algo.graphSearch', 'ds.heapTopK',
+  'sys.architecture', 'sys.rateLimiter', 'sys.dbIndex', 'sys.kafka', 'sys.loadBalancer', 'sys.dns', 'db.join',
+  'ai.tokenizer', 'ai.embeddings', 'ai.contextWindow', 'ai.temperature', 'ai.neuralNet', 'ai.agent', 'ai.rag', 'ai.mcp',
+  'prog.codeTrace', 'prog.callStack', 'prog.eventLoop', 'prog.recursion', 'sec.jwt', 'dev.docker', 'dev.git',
+  'story.journey', 'anime.scene',
+];
 
 /** Clean an LLM-written visual spec. Returns null when it can't be rendered correctly. */
 export function normalizeVisual(v: unknown): VisualSpec | null {
