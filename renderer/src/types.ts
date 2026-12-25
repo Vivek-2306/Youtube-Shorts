@@ -17,10 +17,14 @@ export type CompareSide = {title: string; points: string[]};
 
 import type {VisualSpec} from './visual/spec';
 import type {StoryPlan} from './story/auto/spec';
+import type {UiSpec} from './cards/spec';
 
 export type Scene = {
   type: SceneType;
+  node?: string; // flow map look: the stage name on the map, 1-3 words
+  sub?: string; // flow map look: what the stage does, 2-5 words
   icon?: string; // one emoji: replaces the line-art illustration in hook and text scenes
+  ui?: UiSpec; // app-UI card (chat, notify, screen, dashboard, api), drawn by looks that have cards (flowmap)
   visual?: VisualSpec; // animated visual (algorithm, diagram...) shown instead of the layout type
   heading?: string;
   text?: string;
@@ -76,5 +80,7 @@ export type ShortProps = {
   story?: string; // a directed story from src/story (one continuous world instead of slides)
   storyPlan?: StoryPlan | null; // an automatic story: places, people and beats (src/story/auto)
   sfx?: Sfx;
-  look?: string; // art direction for slides videos (src/looks): classic, code, blueprint, iso, newsroom
+  screenTitle?: string; // V4: short title kept at the top for the whole video (slides videos)
+  presenter?: string; // on-screen host: 'bit' (pixel-art robot, src/presenter) or empty for none
+  look?: string; // art direction for slides videos (src/looks): classic, code, blueprint, iso, newsroom, flowmap
 };

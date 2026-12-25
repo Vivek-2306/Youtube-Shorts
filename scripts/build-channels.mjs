@@ -279,7 +279,7 @@ export {ROOT, read, J, scriptPrompt, retention, visualSystem, mapFacts, mapTable
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const only = process.argv.slice(2);
-  for (const f of fs.readdirSync(path.join(ROOT, 'channels')).filter((x) => x.endsWith('.json') && x !== 'shows.json').sort()) {
+  for (const f of fs.readdirSync(path.join(ROOT, 'channels')).filter((x) => x.endsWith('.json') && !['shows.json', 'growth.json'].includes(x)).sort()) {
     const c = read('channels/' + f);
     if (!only.length || only.includes(c.slug)) build(c);
   }

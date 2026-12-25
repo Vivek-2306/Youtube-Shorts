@@ -8,10 +8,11 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import {buildSrt} from './captions.js';
 import {speak, unspeak} from './pronounce.js';
-import {preflight, postflight} from './qc.js';
-import {initApprovals, createApproval, getApproval, pendingJobs, notify} from './approvals.js';
+import {preflight, postflight, grabFrame} from './qc.js';
+import {initApprovals, createApproval, getApproval, pendingJobs, notify, createReplies, approvedReplies, markReplies, sendInstagramKit} from './approvals.js';
 import {normalizeStory} from './src/story/auto/spec.ts';
-import {emoji, normalizeVisual} from './src/visual/spec.ts'; // shared with the Remotion components (Node strips the types)
+import {emoji, normalizeVisual} from './src/visual/spec.ts';
+import {normalizeUi} from './src/cards/spec.ts'; // app-UI cards (flow map look) // shared with the Remotion components (Node strips the types)
 
 const PORT = 3000;
 const FPS = 30;
@@ -109,6 +110,9 @@ function cleanScene(s) {
     points: list(s.points, 3, 60),
     teaser: str(s.teaser, 70),
     icon: emoji(s.icon) || undefined,
+    node: str(s.node, 22), // flow map look: stage name and what it does
+    sub: str(s.sub, 40),
+    ui: normalizeUi(s.ui) || undefined, // invalid -> dropped, the card keeps its normal body
     narration: String(s.narration).trim(),
     // Optional animated visual (algorithm / data structure / architecture). Invalid -> dropped, the scene keeps its normal layout.
     visual: (() => { try { return normalizeVisual(s.visual) || undefined; } catch { return undefined; } })(),
@@ -177,7 +181,7 @@ function pickMusic(category, mood) {
 }
 
 // Sound effects in data/sfx (scripts/make-sfx.sh builds them). Missing ones are simply not played.
-const LOOKS = ['classic', 'code', 'blueprint', 'iso', 'newsroom']; // src/looks (slides videos only)
+const LOOKS = ['classic', 'code', 'blueprint', 'iso', 'newsroom', 'flowmap']; // src/looks (slides videos only)
 const SFX_NAMES = ['whoosh', 'pop', 'tick', 'chime', 'buzz', 'swish', 'riser', 'impact', 'ding', 'wrong', 'typing', 'click', 'glitch', 'stamp', 'sparkle'];
 const sfxUrl = (name) => (fs.existsSync(path.join(DATA, 'sfx', `${name}.mp3`)) ? `${SELF}/files/sfx/${name}.mp3` : null);
 
@@ -257,6 +261,8 @@ async function doRender(body) {
     storyPlan,
     sfx: Object.fromEntries(SFX_NAMES.map((n) => [n, sfxUrl(n)])),
     look: isStory ? undefined : LOOKS.includes(body.look || script.look) ? body.look || script.look : 'classic',
+    presenter: !isStory && [body.presenter, script.presenter].includes('bit') ? 'bit' : undefined, // on-screen host (src/presenter)
+    screenTitle: isStory ? undefined : str(script.screenTitle, 42), // title band at the top for the whole video
   };
 
   // 3) Render
@@ -303,6 +309,7 @@ async function doRender(body) {
     theme: inputProps.theme || 'category',
     style: isStory ? 'story' : 'slides',
     look: inputProps.look || null,
+    presenter: inputProps.presenter || null,
     storyNotes: storyNotes.slice(0, 20),
     videoPath: `/files/jobs/${id}/out.mp4`,
     srt,
@@ -373,7 +380,9 @@ app.get('/qc/:job/review-request', (req, res) => {
         max_tokens: 800,
         // a short checklist answer: no long thinking needed
         ...(/haiku/.test(model) ? {thinking: {type: 'disabled'}} : /sonnet-5-5/.test(model) ? {thinking: {type: 'between_tools'}} : {output_config: {effort: 'low'}}),
-        system: 'You check frames from an auto-generated YouTube Short before it is published. List only real, visible problems a viewer would notice: text cut off or overlapping, text too small to read on a phone, elements outside the frame, empty or broken-looking frames, unreadable colour contrast, captions covering the animation. Ignore style preferences. Return ONLY JSON: {"ok": true|false, "issues": ["Frame <label>: <problem, max 15 words>"]} with at most 5 issues.',
+        system: 'You check frames from an auto-generated YouTube Short before it is published. List only real, visible problems a viewer would notice: text cut off or overlapping, text too small to read on a phone, elements outside the frame, empty or broken-looking frames, unreadable colour contrast, captions covering the animation. Ignore style preferences. ' +
+          'Also pick the frame that makes the best cover image (big readable heading, the topic clear without sound, nothing cut off). ' +
+          'Return ONLY JSON: {"ok": true|false, "issues": ["Frame <label>: <problem, max 15 words>"], "cover": "<label of the best cover frame>"} with at most 5 issues.',
         messages: [{role: 'user', content}],
       },
     });
@@ -393,6 +402,37 @@ app.get('/approvals/:id', async (req, res) => {
 app.post('/notify', async (req, res) => {
   try {
     res.json(await notify((req.body || {}).text));
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({error: String(e.message || e)});
+  }
+});
+
+// ---------- comment replies (Phase E): drafts from n8n -> Telegram buttons -> n8n posts the approved ones ----------
+// POST /replies {items: [{commentId, videoId, videoTitle, author, text, kind, reply}]}
+app.post('/replies', async (req, res) => {
+  try { res.json(await createReplies((req.body || {}).items)); } catch (e) { console.error(e); res.status(500).json({error: String(e.message || e)}); }
+});
+// GET /replies/approved -> {items: [{id, commentId, reply}]}
+app.get('/replies/approved', (_req, res) => res.json({items: approvedReplies()}));
+// POST /replies/posted {posted: [id], failed: [{id, error}]}
+app.post('/replies/posted', async (req, res) => {
+  try { const b = req.body || {}; res.json(await markReplies(b.posted || [], b.failed || [])); } catch (e) { console.error(e); res.status(500).json({error: String(e.message || e)}); }
+});
+
+// ---------- Instagram kit (Phase D) ----------
+// POST /instagram-kit {job, title, caption, cover: '<frame label from the frame review>', bestTime}
+app.post('/instagram-kit', async (req, res) => {
+  try {
+    const b = req.body || {};
+    if (!/^[a-f0-9]{12}$/.test(String(b.job))) throw new Error('job must be the render id');
+    const dir = path.join(DATA, 'jobs', b.job);
+    let frames = [];
+    try { frames = JSON.parse(fs.readFileSync(path.join(dir, 'qc.json'), 'utf8')).frames || []; } catch { /* QC off */ }
+    // the frame review's pick, else the hook (the first frame is built to read without sound)
+    const f = frames.find((x) => b.cover && String(x.label) === String(b.cover)) || frames[0];
+    const cover = await grabFrame(path.join(dir, 'out.mp4'), f ? f.t : 0.8, path.join(dir, 'cover.jpg'));
+    res.json(await sendInstagramKit(dir, {...b, coverLabel: f && f.label}, cover));
   } catch (e) {
     console.error(e);
     res.status(500).json({error: String(e.message || e)});

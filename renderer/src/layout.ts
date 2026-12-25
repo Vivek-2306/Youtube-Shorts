@@ -1,4 +1,5 @@
 // Frame-size aware layout: safe areas and a unit scale, so one set of scenes works at 9:16, 1:1 and 16:9.
+import React from 'react';
 import {useVideoConfig} from 'remotion';
 import {FONT} from './theme';
 
@@ -14,6 +15,7 @@ export type Layout = {
   header: Box; // brand + progress
   content: Box; // scene visuals
   caption: Box; // subtitles
+  title?: Box; // V4: the on-screen title band (between header and content), when the video has one
 };
 
 export const computeLayout = (W: number, H: number): Layout => {
@@ -50,9 +52,21 @@ export const computeLayout = (W: number, H: number): Layout => {
   };
 };
 
+/** 4 bands: header, title, content, captions. The content gives up the room the title takes (portrait only). */
+export const withTitleBand = (l: Layout): Layout => {
+  if (l.orientation !== 'portrait') return l;
+  const u = l.u, top = l.header.top + l.header.height + 14 * u, h = 84 * u;
+  const shift = top + h + 28 * u - l.content.top;   // how far the content moves down
+  return {...l, title: {top, left: l.header.left, width: l.header.width, height: h}, content: {...l.content, top: l.content.top + shift, height: l.content.height - shift}};
+};
+
+/** Short.tsx provides the layout it uses (e.g. with the title band), so every look and scene agrees on it. */
+export const LayoutContext = React.createContext<Layout | null>(null);
+
 export const useLayout = (): Layout => {
   const {width, height} = useVideoConfig();
-  return computeLayout(width, height);
+  const ctx = React.useContext(LayoutContext);
+  return ctx || computeLayout(width, height);
 };
 
 // Rough text measurement for Inter (no DOM measuring at render time => deterministic).

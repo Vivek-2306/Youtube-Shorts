@@ -25,7 +25,10 @@
       "fits": "The topic can be shown as a tiny code snippet (max 6 lines) whose output surprises people: a language quirk, an async or event-loop order, closures, floating point, integer overflow, mutable defaults, SQL NULL, string vs number comparison. Never for news, history or architecture topics.",
       "arc": "STORY ARC ([SCENES] scenes, in this order). A quiz: the viewer guesses before the reveal.\n1. hook: the challenge. Heading asks the question (\"What does this print?\"); narration is one short dare, at most 8 words.\n2. code: the snippet, at most 6 lines, every line needed, with focus on the line that causes the surprise. Narration reads only what matters and ends with \"Pause and guess.\"\n3. text: heading \"Most people say\" and the tempting wrong answer as the text. Narration says why it looks right.\n4. terminal: run it. The command and its REAL output, exactly what the language prints. Narration: the reveal, said plainly.\n5. steps: why it happens, 2-3 steps, each a plain cause, ending in the output.\n6. outro: one line on how to avoid the trap, then one final sentence that sends the viewer back to the code (\"Now look at line two again.\"), so the replay makes sense.\nOnly use behaviour you are certain of and that the language documents. If you are not completely sure what the code prints, choose a simpler snippet you are sure of.\nQUESTION (comment prompt): ask what they guessed before the reveal.",
       "hooks": "HOOKS: write 3 hook scenes (type hook). All of them dare the viewer to guess the output of the snippet in scene 2, each in a different way: (1) a direct challenge (\"Ninety percent of developers get this wrong.\" only if it is fair, otherwise \"Most people get this wrong.\"); (2) a question (\"What does this print?\"); (3) stakes (\"This bug ships to production every day.\"). Narration at most 8 words. The heading must make sense on the very first frame, with the sound off.",
-      "look": "code"
+      "look": "code",
+      "looks": [
+        "code"
+      ]
     },
     {
       "id": "what-happens",
@@ -42,7 +45,32 @@
       "arc": "STORY ARC ([SCENES] scenes, in this order). Follow ONE request, message or packet from start to finish, like a camera riding along with it.\n1. hook: the everyday action and the hidden journey (\"You tap send. In the next 200 milliseconds...\").\n2. the trigger: what leaves the device, in plain words.\n3-6. the stops: one component per scene (name it, what it does to the request, why it is needed). Use flow or steps for a stop with several parts. Before the hardest stop, re-hook with a turn such as \"Here's the part most people miss.\"\n7. arrival: the answer comes back, and the whole trip in one sentence with its real speed if the SOURCE gives it.\n8. outro: one surprising line about the trip, then a final sentence that brings the viewer back to the opening action.\nUse the same request all the way through. Never stop at two components at once.\nQUESTION (comment prompt): which stop surprised them.",
       "hooks": "HOOKS: write 3 hook scenes (type hook) with different angles: (1) the everyday action plus a time or count (only real numbers); (2) a question about what happens in between; (3) \"There are N stops between you and...\" with the real number of stops in your script. Narration at most 12 words. None of them explains a stop yet.",
       "look": "iso",
-      "theme": "midnight"
+      "theme": "midnight",
+      "looks": [
+        "iso",
+        "flowmap",
+        "blueprint"
+      ]
+    },
+    {
+      "id": "system-walkthrough",
+      "name": "Steal This System",
+      "hashtag": "SystemDesign",
+      "seconds": 70,
+      "scenes": 9,
+      "style": "slides",
+      "mood": "focus",
+      "voiceSlot": 1,
+      "visualMax": 2,
+      "needsSource": false,
+      "fits": "A real product, workflow or architecture that can be drawn as 5-7 connected stages, each doing one job: how UPI settles a payment, how Netflix streams a video, how an AI agent answers a ticket, a CI/CD pipeline, how Uber matches a ride, a RAG chatbot, how a URL shortener scales. Best when the viewer could copy the system into their own project. Never for a single concept or a code quirk.",
+      "arc": "STORY ARC ([SCENES] scenes, in this order). A map of one working system. The video opens on the whole map, then the camera visits every stage in order and ticks it off.\n1. hook: the result the system delivers and that it has N stages (\"Here's the 6-stage system behind every UPI payment.\"). Use the real stage count of your script.\n2 to [SCENES]-1. one stage per scene, in the order data moves through the system. EVERY stage scene must also have \"node\": the stage name, 1-3 words, max 22 characters (\"Bank switch\"), and \"sub\": what that stage does, max 40 characters (\"routes the request to your bank\"). Pick the scene type that shows the stage best: steps or list for a stage with parts, code or terminal for a real command or config, stat for a real number, compare for a choice the stage makes, text otherwise. Narration: what comes in, what the stage does, what goes out to the next stage. Before the hardest stage, re-hook with a turn such as \"This is the stage everyone forgets.\"\n[SCENES]. outro: the whole system in one sentence, then a final sentence that sends the viewer back to stage one (\"And it all starts again with the next tap.\"), so the replay makes sense.\nA stage that really happens on a screen (an app, a chat, a notification, a dashboard, an API call) may also have \"ui\", drawn as a mock of that screen. At most 2 stages per video, and only with real or clearly example values. One of:\n{\"kind\":\"chat\",\"app\":\"Support\",\"messages\":[{\"from\":\"me|them|bot\",\"text\":\"max 90 chars\"}]} (2-5 messages)\n{\"kind\":\"notify\",\"items\":[{\"app\":\"Bank\",\"title\":\"max 48 chars\",\"text\":\"max 70 chars\"}]} (1-4 banners)\n{\"kind\":\"screen\",\"app\":\"Pay app\",\"title\":\"Pay ₹500\",\"rows\":[{\"label\":\"To\",\"value\":\"Ravi\"}],\"button\":\"Pay\"} (1-5 rows)\n{\"kind\":\"dashboard\",\"title\":\"max 32 chars\",\"metrics\":[{\"label\":\"Orders/sec\",\"value\":\"12,400\"}],\"trend\":\"up|down\"} (1-4 metrics, real numbers only)\n{\"kind\":\"api\",\"method\":\"POST\",\"url\":\"/v1/payments\",\"status\":200,\"body\":\"{\\n  \\\"status\\\": \\\"SUCCESS\\\"\\n}\"} (body max 6 lines)\nThe narration of a ui stage mentions its items in the same order, so each one appears as it is spoken.\nStage names stay the same everywhere they are mentioned. No stage may repeat an earlier one.\nQUESTION (comment prompt): which stage they would build first, or what they would add.",
+      "hooks": "HOOKS: write 3 hook scenes (type hook) with different angles: (1) the result plus the stage count (\"The 6-stage system behind every UPI payment.\"); (2) the outcome the viewer wants (\"Copy this system and your app never loses a payment.\"); (3) a question about what happens in between (\"What happens in the 2 seconds after you tap pay?\"), only with real numbers. Narration at most 12 words. The heading must make sense on the first frame, with the sound off. None of them explains a stage yet.",
+      "look": "flowmap",
+      "looks": [
+        "flowmap",
+        "iso"
+      ]
     },
     {
       "id": "explained",
@@ -59,7 +87,13 @@
       "arc": "STORY ARC ([SCENES] scenes, in this order). One idea, one picture, one aha. No takeaway list.\n1. hook: the stakes in a concrete situation.\n2. the problem: that situation going wrong with the obvious approach. Make the pain concrete.\n3. the idea: name the concept as the answer, with a one-line plain definition and an everyday analogy. Start with a turn such as \"So here's the trick.\"\n4. the aha: show how the idea solves the SAME situation, step by step. This is the scene the video exists for.\n5. the catch: what it costs or when not to use it, in one sentence.\n6. outro: a one-line rule of thumb, then a final sentence that answers the hook.\nQUESTION (comment prompt): where they have seen this in their own apps.",
       "hooks": "HOOKS: write 3 hook scenes (type hook) with different angles: (1) a surprising fact or number, only from the SOURCE or well established; (2) a sharp question the video answers; (3) a relatable problem. The first sentence is at most 8 words. All point at the problem; none explains the solution.",
       "look": "blueprint",
-      "theme": "ocean"
+      "theme": "ocean",
+      "looks": [
+        "blueprint",
+        "classic",
+        "iso",
+        "flowmap"
+      ]
     },
     {
       "id": "interview-trap",
@@ -76,7 +110,12 @@
       "fits": "A classic interview question with an answer most candidates get wrong or incomplete: LRU cache, reverse a linked list, two sum, detect a cycle, TCP vs UDP, SQL vs NoSQL, design a URL shortener, what happens when a hash map is full, process vs thread.",
       "arc": "STORY ARC ([SCENES] scenes, in this order). An interview in fast forward.\n1. hook: the interview question, word for word as an interviewer asks it.\n2. text: heading \"The answer most give\" with the common weak or wrong answer. Narration: why it sounds right.\n3. compare: that answer against what the interviewer is really looking for (left: the weak answer, right: the strong one).\n4. steps: the strong answer, 3-4 steps.\n5. code or flow: the core of the strong answer (tiny code, or the structure).\n6. text: heading \"The follow-up\" with the follow-up question interviewers ask next, and its one-line answer.\n7. outro: the one sentence to say in the interview, then a final sentence that echoes the question from the hook.\nQUESTION (comment prompt): the hardest interview question they were asked.",
       "hooks": "HOOKS: write 3 hook scenes (type hook): (1) the question plus \"most candidates get this wrong\"; (2) the question alone, as the interviewer says it; (3) what is at stake (\"This one question ends interviews.\"). Narration at most 12 words. Never give the answer in the hook.",
-      "look": "blueprint"
+      "look": "blueprint",
+      "looks": [
+        "blueprint",
+        "code",
+        "classic"
+      ]
     },
     {
       "id": "versus",
@@ -93,7 +132,12 @@
       "fits": "Two technologies or approaches people confuse or must choose between: SQL vs NoSQL, REST vs GraphQL, Kafka vs RabbitMQ, process vs thread, TCP vs UDP, monolith vs microservices, cookies vs tokens, RAG vs fine-tuning.",
       "arc": "STORY ARC ([SCENES] scenes, in this order). A matchup in three rounds.\n1. hook: the choice everyone faces.\n2. text: one line each on what A and B are, in plain words.\n3. compare: round 1, the first thing that matters (for example speed), with the winner said out loud.\n4. compare: round 2, a different thing that matters (for example scaling or cost).\n5. compare or stat: round 3, where the loser of round 1 wins.\n6. bullets: the verdict, \"Pick A when...\" and \"Pick B when...\".\n7. outro: a one-line rule, then a final sentence that answers the hook's choice.\nBe fair: neither is better everywhere. Only real differences.\nQUESTION (comment prompt): which one they use and why.",
       "hooks": "HOOKS: write 3 hook scenes (type hook): (1) \"A or B?\" as a direct question; (2) the wrong reason most people pick one; (3) a situation where picking wrong hurts. Heading names both sides. Narration at most 10 words.",
-      "look": "newsroom"
+      "look": "newsroom",
+      "looks": [
+        "newsroom",
+        "blueprint",
+        "classic"
+      ]
     },
     {
       "id": "disaster",
@@ -126,7 +170,12 @@
       "fits": "How a famous product handles a huge scale, when the SOURCE has real numbers: WhatsApp messages a day, YouTube uploads a minute, Google searches, UPI transactions, Netflix traffic, how few engineers ran Instagram. Only with sourced numbers.",
       "arc": "STORY ARC ([SCENES] scenes, in this order). Numbers that make the viewer say \"how?\".\n1. hook: one huge real number.\n2. stat: the scale, said in a way a person can feel (per second, per person).\n3. compare: why the simple approach breaks at that scale.\n4. flow: the design that handles it.\n5. stat: a second surprising number (team size, servers, cost, speed). Re-hook first: \"But here's the crazy part.\"\n6. text: the one idea that makes it possible, in plain words.\n7. outro: a one-line lesson, then a final sentence that returns to the first number.\nEvery number must come from the SOURCE. No estimates presented as facts.\nQUESTION (comment prompt): which number surprised them most.",
       "hooks": "HOOKS: write 3 hook scenes (type hook): (1) the biggest number as a fact; (2) the number as a question (\"How does one app handle...?\"); (3) the contrast (\"...with only N engineers\"). Only numbers from the SOURCE. Narration at most 12 words.",
-      "look": "newsroom"
+      "look": "newsroom",
+      "looks": [
+        "newsroom",
+        "classic",
+        "iso"
+      ]
     },
     {
       "id": "myth",
@@ -143,7 +192,12 @@
       "arc": "STORY ARC ([SCENES] scenes, in this order). State the myth, test it, bust it.\n1. hook: the myth as a statement or question.\n2. the belief: why people believe it (there is usually a true part).\n3. the test: what really happens, shown step by step. Start with a turn such as \"Let's test it.\"\n4. the truth: the verdict, said plainly, with the reason.\n5. the exception: when the myth is actually true.\n6. outro: the corrected rule in one line, then a final sentence that answers the hook.\nQUESTION (comment prompt): a tech myth they used to believe.",
       "hooks": "HOOKS: write 3 hook scenes (type hook): (1) the myth said confidently, as if true; (2) the myth as a question; (3) \"You probably believe this.\" plus the myth. Narration at most 10 words. Never bust it in the hook.",
       "look": "newsroom",
-      "theme": "lime"
+      "theme": "lime",
+      "looks": [
+        "newsroom",
+        "blueprint",
+        "classic"
+      ]
     }
   ]
 }
