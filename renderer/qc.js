@@ -172,3 +172,9 @@ export async function postflight({file, dir, scenes, fps, target = -14}) {
   if (!out.frames.length) warnings.push('Could not grab review frames');
   return out;
 }
+
+// One full-resolution still (the Instagram cover). Returns the file, or '' when ffmpeg fails.
+export async function grabFrame(file, t, out) {
+  const {code} = await run(['-y', '-ss', String(Math.max(0, Number(t) || 0)), '-i', file, '-frames:v', '1', '-q:v', '2', out], 60000);
+  return code === 0 && fs.existsSync(out) ? out : '';
+}

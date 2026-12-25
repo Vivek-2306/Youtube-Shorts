@@ -31,3 +31,19 @@ export const pulse = (f: number, at: number, d = 8) => (f >= at ? Math.exp(-(f -
 
 export const items = (scene: Scene): string[] =>
   scene.type === 'bullets' ? scene.bullets || [] : scene.type === 'steps' ? scene.steps || [] : scene.type === 'takeaway' ? scene.points || [] : scene.type === 'flow' ? scene.nodes || [] : [];
+
+/** V4 pacing rule: something new every 2 s or sooner. Given the frames where a scene already changes (scene-relative),
+ *  returns extra "beat" frames that fill every longer gap, spaced evenly, up to `end`. */
+export const paceBeats = (events: number[], end: number, fps: number, maxGap = 2) => {
+  const ev = [...events].filter((x) => x >= 0 && x < end).sort((a, b) => a - b);
+  const max = Math.round(maxGap * fps);
+  const out: number[] = [];
+  for (let k = 0; k < ev.length; k++) {
+    const a = ev[k], b = k + 1 < ev.length ? ev[k + 1] : end;
+    const gap = b - a;
+    if (gap <= max) continue;
+    const n = Math.ceil(gap / max) - 1;   // beats needed so no stretch is longer than max
+    for (let j = 1; j <= n; j++) out.push(Math.round(a + (gap * j) / (n + 1)));
+  }
+  return out;
+};

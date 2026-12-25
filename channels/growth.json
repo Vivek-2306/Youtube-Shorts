@@ -1,0 +1,277 @@
+{
+  "_": "Growth phases A-E (2026-12-25). Edit here and rebuild (node --experimental-strip-types scripts/build-all-in-one.mjs), or edit the Config node in n8n.",
+  "research": {
+    "_": "Phase A: every morning the workflow reads the last 30 Shorts of each competitor (YouTube Data API, about 20 of the 10,000 free daily quota units) and keeps the ones that beat their own channel's median views by `outlierX`.",
+    "hour": 6,
+    "outlierX": 5,
+    "minAgeDays": 3,
+    "maxAgeDays": 120,
+    "inactiveDays": 60,
+    "hookBankMax": 300,
+    "promoWords": [
+      "cohort",
+      "course",
+      "bootcamp",
+      "live class",
+      "webinar",
+      "giveaway",
+      "hackathon",
+      "sale",
+      "discount",
+      "sponsor",
+      "#ad",
+      "enroll",
+      "register now",
+      "win ₹",
+      "cash"
+    ],
+    "competitors": [
+      {
+        "handle": "@Telusko",
+        "id": "UC59K-uG2A5ogwIrHw4bmlEg",
+        "why": "AI explained in one minute; 8 of the last 30 Shorts beat its median 5x"
+      },
+      {
+        "handle": "@KodeKloud",
+        "id": "UCSWj8mqQCcrcBlXPi4ThRDQ",
+        "why": "system and security concepts (WhatsApp typing, post-quantum crypto); posts daily"
+      },
+      {
+        "handle": "@LowLevelTV",
+        "id": "UC6biysICWOJ-C3P4Tyeggzg",
+        "why": "bugs, exploits and low-level internals: the Tech Disasters show"
+      },
+      {
+        "handle": "@CodingWithLewis",
+        "id": "UCWI-ohtRu8eEeDj93hmUsUQ",
+        "why": "AI and developer culture; 4 Shorts above 10x"
+      },
+      {
+        "handle": "@takeUforward",
+        "id": "UCJskGeByzRRSvmOyZOz61ig",
+        "why": "DSA and system design for Indian developers (13:00 IST audience)"
+      },
+      {
+        "handle": "@NetworkChuck",
+        "id": "UC9x0AN7BWHpCDHSm9NiJFJQ",
+        "why": "networking, security and AI tools; huge outliers"
+      },
+      {
+        "handle": "@TiffInTech",
+        "id": "UC4MZ7zUHb5eAxU75Dc_nqdQ",
+        "why": "tech news angles; 5 of 30 Shorts above 5x"
+      },
+      {
+        "handle": "@sajjaadkhader",
+        "id": "UC7zZ2-Q_oxbUaoMVL0z51wg",
+        "why": "CS student and software engineer hooks; outliers up to 100x"
+      },
+      {
+        "handle": "@TheCodingSloth",
+        "id": "UCxVPH8W2ayMey1-b0SY8rBQ",
+        "why": "funny AI and coding angles; 3 Shorts above 5x"
+      },
+      {
+        "handle": "@EngineeringwithUtsav",
+        "id": "UC4HiUdMwzyZhBUoNKXenO-A",
+        "why": "DevOps and backend; small channel, so its outliers show topics that win on their own"
+      }
+    ],
+    "bench": [
+      {
+        "handle": "@ApnaCollegeOfficial",
+        "id": "UCBwmMxybNva6P_5VmxjzwqA",
+        "why": "Indian developer audience"
+      },
+      {
+        "handle": "@sahilandsarra",
+        "id": "UCkcqmxjMXaBb0kDWqqSEU1g",
+        "why": "career and AI hooks"
+      },
+      {
+        "handle": "@gkcs",
+        "id": "UCRPMAqdtSgd0Ipeef7iFsKw",
+        "why": "system design (few outliers)"
+      },
+      {
+        "handle": "@TheCodingGopher",
+        "id": "UC-mTIBh__DzAqW495JHXy5A",
+        "why": "faceless animated explainers, small"
+      },
+      {
+        "handle": "@ByteByteGo",
+        "id": "UCZgt6AzoyjslHTC9dz0UoTw",
+        "why": "the best system design Shorts, but no new Short since 2026-06"
+      },
+      {
+        "handle": "@b001",
+        "id": "UCTrAO0TDCldnYUN3BkLmGcw",
+        "why": "Python quirks (Guess the Output), but no new Short since 2026-04"
+      }
+    ]
+  },
+  "lessons": {
+    "_": "Phase C: once a week (shows.json -> learning.reportDay) a lesson writer compares hits and flops and keeps at most `max` lessons. A hit gets one follow-up episode in the Content Map.",
+    "max": 3,
+    "recheckDays": 30,
+    "hitX": 2
+  },
+  "factRecheckAbove": 3,
+  "instagram": {
+    "_": "Phase D: after each upload Telegram gets the Instagram kit (cover, MP4 file, caption to copy). No Instagram account is connected.",
+    "kit": true,
+    "hashtags": [
+      "coding",
+      "programming",
+      "softwareengineer",
+      "developer",
+      "tech",
+      "learntocode",
+      "computerscience"
+    ],
+    "bestTime": "19:00-21:00 IST",
+    "cta": "Follow for a new tech explainer every day."
+  },
+  "comments": {
+    "_": "Phase E: three times a day, new comments on your Shorts are read; replies to real questions are drafted and sent to Telegram. Nothing is posted without your tap.",
+    "hours": [
+      9,
+      15,
+      20
+    ],
+    "maxDraftsPerRun": 8,
+    "maxRepliesPerDay": 15,
+    "lookbackDays": 7,
+    "model": "claude-haiku-5-5"
+  },
+  "styles": {
+    "_": "S1 style research: Claude labels the visual style of each new competitor outlier from its thumbnail (Style Bank tab). look = the look of ours that draws this style ('' = we cannot draw it yet; flagged in the weekly report when it keeps winning, unless flag is false).",
+    "flagMin": 3,
+    "flagDays": 30,
+    "bankMax": 400,
+    "model": "claude-haiku-5-5",
+    "labels": {
+      "flow-diagram": {
+        "doc": "boxes and arrows, a connected system map or pipeline",
+        "look": "flowmap"
+      },
+      "pixel-presenter": {
+        "doc": "a pixel-art or game-like mascot host next to the content",
+        "look": "flowmap+bit"
+      },
+      "screen-recording": {
+        "doc": "a real screen: code editor, terminal, app or website capture",
+        "look": "code"
+      },
+      "code-snippet": {
+        "doc": "a still or typed code block as the main picture",
+        "look": "code"
+      },
+      "whiteboard": {
+        "doc": "hand-drawn sketch, whiteboard or notebook drawing",
+        "look": "blueprint"
+      },
+      "3d-isometric": {
+        "doc": "3D or isometric blocks, servers, rooms",
+        "look": "iso"
+      },
+      "news-style": {
+        "doc": "headline cards, breaking-news bars, tweet or article screenshots",
+        "look": "newsroom"
+      },
+      "slides-text": {
+        "doc": "big bold text on a plain or gradient background",
+        "look": "classic"
+      },
+      "motion-graphics": {
+        "doc": "flat animated shapes, icons and text (no character)",
+        "look": "classic"
+      },
+      "story-animation": {
+        "doc": "an animated scene with characters and places telling a story",
+        "look": "story"
+      },
+      "mascot-cartoon": {
+        "doc": "a cartoon (non-pixel) character or animal host",
+        "look": ""
+      },
+      "meme-edit": {
+        "doc": "memes, reaction images, film clips, fast meme-style cuts",
+        "look": ""
+      },
+      "stock-footage": {
+        "doc": "stock video or photos of people, offices, cities",
+        "look": ""
+      },
+      "talking-head": {
+        "doc": "a real person speaking to camera (face visible)",
+        "look": "",
+        "flag": false
+      },
+      "other": {
+        "doc": "none of the above",
+        "look": "",
+        "flag": false
+      }
+    },
+    "kinds": [
+      "walkthrough",
+      "concept",
+      "quiz",
+      "comparison",
+      "list",
+      "news",
+      "story",
+      "tip"
+    ]
+  },
+  "brief": {
+    "_": "S2 competitor brief: before writing, YouTube search finds the most-viewed Shorts on the topic (100 of the 10,000 free quota units a day) and Claude writes what they promise, cover, miss, and the hook to beat. The Creative Director and the script writer get it. types: which settings types get a brief.",
+    "on": true,
+    "types": [
+      "tech"
+    ],
+    "maxResults": 15,
+    "top": 8,
+    "maxAgeDays": 730,
+    "maxSeconds": 180,
+    "thumbnails": 4,
+    "model": "claude-haiku-5-5"
+  },
+  "art": {
+    "_": "S3 Art Director: after the script is final, Claude picks the look (from the show's 'looks' in shows.json), Bit on/off, which app cards stay, pace, music mood and colours. Guardrails: only the show's looks; never the same look more than maxRepeat times in a row; a look with fewer than minTries videos is 'new' and gets a fair chance; below weakBelow (score vs channel, 1.0 = median) it is only used when clearly best. S4: a look scoring below restBelow (with minTries+ videos) rests restDays, then gets one more try; strongAbove = strong. The weekly report and the Stats tab (Looks table) show each look's score, status and best show.",
+    "on": true,
+    "model": "claude-haiku-5-5",
+    "minTries": 3,
+    "weakBelow": 0.8,
+    "restBelow": 0.75,
+    "restDays": 14,
+    "strongAbove": 1.15,
+    "maxRepeat": 2,
+    "paceRate": {
+      "calm": -4,
+      "normal": 0,
+      "fast": 4
+    },
+    "looks": {
+      "classic": "clean animated slides: text, lists, steps, simple diagrams. Neutral, fits anything; colours follow the theme.",
+      "code": "the whole video inside a code editor: typed code, terminal, diffs. Needs code or terminal scenes. Quizzes, bugs, language quirks.",
+      "blueprint": "hand-drawn sketch on blue grid paper; boxes and arrows draw themselves. Concepts with one picture, interview answers.",
+      "iso": "a small 3D isometric world: systems as glowing blocks with packets travelling between them. Requests moving through infrastructure.",
+      "newsroom": "LIVE badge, ticker, headline cards, scoreboards. Comparisons, numbers, myths, anything news-like.",
+      "flowmap": "one connected map of 5-7 stages; the camera visits each stage card and ticks it off. Step-by-step walkthroughs of a system or pipeline. Draws app-UI cards (chat, phone screen, dashboard, API call) and suits the Bit presenter."
+    }
+  },
+  "beat": {
+    "_": "S5 beat-the-competition check: after the script critic, Claude compares the script with the competitor brief (S2): edge delivered? a gap filled? opening stronger than their best hook? anything copied? If not, one rewrite of at most maxEdits scenes (narration/heading only, facts only from the draft or the SOURCE) before the fact-check. model '' = the critic's model.",
+    "on": true,
+    "model": "",
+    "maxEdits": 3
+  },
+  "fix": {
+    "_": "S6a frame-check auto-fix: when the frame review finds text cut off, overlapping or too small in a scene, Claude shortens only that scene's on-screen text (never the narration, so the voice and timing stay) and the video is re-rendered once before it goes to you. A failed re-render keeps the first video.",
+    "on": true,
+    "model": "claude-haiku-5-5",
+    "maxScenes": 3
+  }
+}

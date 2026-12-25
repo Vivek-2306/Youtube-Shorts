@@ -7,10 +7,11 @@ import {codeLook} from './code';
 import {blueprintLook} from './blueprint';
 import {isoLook} from './iso';
 import {newsLook} from './news';
+import {flowmapLook} from './flowmap';
 
 export const classicLook: Look = {id: 'classic', Background: ({accent, sceneStarts}) => React.createElement(Background, {accent, sceneStarts}), scenes: {}, caption: 'pill', camera: 'cut'};
 
-export const LOOKS: Record<LookId, Look> = {classic: classicLook, code: codeLook, blueprint: blueprintLook, iso: isoLook, newsroom: newsLook};
+export const LOOKS: Record<LookId, Look> = {classic: classicLook, code: codeLook, blueprint: blueprintLook, iso: isoLook, newsroom: newsLook, flowmap: flowmapLook};
 
 export const lookFor = (id?: string | null): Look => (id && (LOOK_IDS as string[]).includes(id) ? LOOKS[id as LookId] : classicLook);
 

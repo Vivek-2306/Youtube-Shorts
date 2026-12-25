@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {catalogText, COMPONENT_NAMES} from '../renderer/src/visual/spec.ts';
 import {ROOT, read, J, scriptPrompt, retention, visualSystem, mapFacts, mapTable, BANNED} from './build-channels.mjs';
+import {addGrowth} from './growth-nodes.mjs';
 
 const STORY = ['origins', 'maps', 'business'].map((s) => read(`channels/${s}.json`));
 const SHOWS = read('channels/shows.json');   // recurring formats of the tech videos (see the Shows section below)
@@ -358,10 +359,11 @@ swap('Parse Script', [
   [/\/\/ Keep the video under ~73s.*/, '// Keep the video near targetSeconds: drop the longest middle scene until it fits.'],
   ['seconds(scenes) > 73', 'seconds(scenes) > cfg.length.trimAbove'],
   ["const prev = $('Parse Pick & Fetch Article').first().json;", `const prev = $('Parse Pick & Fetch Article').first().json;\nconst cfg = ${CFG};`],
-  [ICON, `icon: str(x.icon, 16), ${ICON}`],
+  [ICON, `icon: str(x.icon, 16), node: str(x.node, 22), sub: str(x.sub, 40), ui: x.ui && typeof x.ui === 'object' && !Array.isArray(x.ui) && JSON.stringify(x.ui).length < 1500 ? x.ui : undefined, ${ICON}`],
   ["'Now you know what really happens behind the screen.'", 'cfg.fallbackOutro'],
   ['for short developer videos.', '${cfg.factAudience}.'],
-  ['points, teaser, narration)', 'points, teaser, icon, narration)'],
+  ['points, teaser, narration)', 'points, teaser, icon, node, sub, ui, narration)'],
+  ['- Code must be valid and do what the narration says.', '- Names and numbers inside a "ui" card (chat, notification, screen, dashboard, api) follow the same rules: real or clearly an example, never a made-up statistic. A ui card you cannot fix: remove the "ui" field.\n- Code must be valid and do what the narration says.'],
   ["((($('Config').first().json.style || {}).banned) || [])", '((cfg.style || {}).banned || [])'],
   ['Keep the story order: use case, problem, solution, how it works. Do not move the solution earlier.', '${cfg.factOrder}'],
 ]);
@@ -369,12 +371,14 @@ swap('Apply Fact-check', [
   SECONDS,
   ['seconds(scenes) > 75', 'seconds(scenes) > cfg.length.maxSeconds'],
   ["const base = $('Parse Script').first().json;", `const base = $('Parse Script').first().json;\nconst cfg = ${CFG};`],
-  [ICON, `icon: str(x.icon, 16), ${ICON}`],
+  [ICON, `icon: str(x.icon, 16), node: str(x.node, 22), sub: str(x.sub, 40), ui: x.ui && typeof x.ui === 'object' && !Array.isArray(x.ui) && JSON.stringify(x.ui).length < 1500 ? x.ui : undefined, ${ICON}`],
   [/const CAT_TAGS = .*\n.*;/, 'const cat = Array.isArray(cfg.hashtags) ? cfg.hashtags : (cfg.hashtags[pick.category] || cfg.hashtags.news);'],
   [", 'LearnToCode'", ", ...(cfg.type === 'tech' ? ['LearnToCode'] : [])"],
   ["'New short developer explainers every day. Subscribe so you do not miss one.'", 'cfg.descriptionLine'],
 ]);
 
+swap('Parse Script', [['const script = { scenes, channel: prev.channelName, category: prev.category };',
+  "const script = { scenes, channel: prev.channelName, category: prev.category, screenTitle: String(s.screenTitle || '').replace(/<[^>]*>/g, '').replace(/[*_`#<>\"]/g, '').trim().split(/\\s+/).slice(0, 7).join(' ').slice(0, 42) || undefined };"]]);
 swap('Visuals Off?', [["$('Config').first().json", CFG]]);
 swap('Build Visual Request', [
   ["const cfg = $('Config').first().json;", `const cfg = ${CFG};`],
@@ -496,7 +500,9 @@ note('Note: types', [2860, -300], 960, 260, '## One settings node per content ty
     if (!(s.scenes >= 4 && s.scenes <= 14)) bad('scenes must be 4-14');
     if (!['slides', 'story'].includes(s.style)) bad("style must be 'slides' or 'story'");
     if (s.style === 'slides' && s.theme && !themes.includes(s.theme)) bad('unknown theme ' + s.theme);
-    if (s.look && !['classic', 'code', 'blueprint', 'iso', 'newsroom'].includes(s.look)) bad('unknown look ' + s.look + ' (renderer/src/looks)');
+    if (s.look && !['classic', 'code', 'blueprint', 'iso', 'newsroom', 'flowmap'].includes(s.look)) bad('unknown look ' + s.look + ' (renderer/src/looks)');
+    if (s.looks !== undefined && (!Array.isArray(s.looks) || !s.looks.length || s.looks.some(l => !['classic', 'code', 'blueprint', 'iso', 'newsroom', 'flowmap'].includes(l)) || !s.looks.includes(s.look))) bad('looks must list known looks and include look');
+    if (s.presenter !== undefined && !['', 'bit', 'auto'].includes(s.presenter)) bad('presenter must be "auto", "bit" or "" (renderer/src/presenter)');
     if (s.style === 'story' && s.palette && !['day', 'night', 'sunset', 'sea', 'forest'].includes(s.palette)) bad('unknown palette ' + s.palette);
     if (!String(s.arc).startsWith('STORY ARC (')) bad('arc must start with "STORY ARC ("');
     if (!String(s.hooks).startsWith('HOOKS: ')) bad('hooks must start with "HOOKS: "');
@@ -514,6 +520,10 @@ swap('Settings: Tech', [["  type: 'tech',\n", `  type: 'tech',
   // Edit them in channels/shows.json and rebuild, or here. critic: false switches the script critic off.
   avoidLast: ${SHOWS.avoidLast ?? 2},
   critic: true,
+  screenTitle: true,   // a short title at the top of the screen for the whole video (written by the script writer)
+  // On-screen host for slides videos: 'auto' = the script critic reads each finished script and decides if Bit (the pixel-art
+  // robot) helps it; 'bit' = always; '' = never. A show can set its own ("presenter" in channels/shows.json).
+  presenter: 'auto',
   shows: ${JSON.stringify(SHOWS.shows, null, 2).replace(/\n/g, '\n  ')},
 `]]);
 // the video now loops back into the hook by itself: no like button any more
@@ -522,7 +532,9 @@ for (const n of wf.nodes.filter((x) => x.name.startsWith('Settings: '))) {
   c = c.split('Never ask for a like, follow or subscribe: the video shows a like button by itself').join('Never ask for a like, follow or subscribe');
   c = c.split('{"type":"outro","heading":"Follow for more","teaser":"optional related topic for a next video, max 8 words",').join('{"type":"outro","heading":"the closing line shown on screen, max 7 words: a punchline that answers the hook",');
   c = c.split('(never a request to like, follow or subscribe: the video shows a like button by itself)').join('(never a request to like, follow or subscribe)');
-  c = c.split('RETENTION RULES (viewers swipe away the moment a Short gets predictable):\n').join('RETENTION RULES (viewers swipe away the moment a Short gets predictable):\n- First words: the hook\'s first sentence is at most 8 words, and its heading makes sense on the first frame with the sound off.\n- Change the picture: never two scenes of the same type in a row.\n');
+  c = c.split('RETENTION RULES (viewers swipe away the moment a Short gets predictable):\n').join('RETENTION RULES (viewers swipe away the moment a Short gets predictable):\n- First words: the hook\'s first sentence is at most 8 words, and its heading makes sense on the first frame with the sound off.\n- Change the picture: never two scenes of the same type in a row.\n- Pace: something new lands on screen about every 2 seconds (every 5-6 spoken words): a list item, a number, a step or a card element. Name each on-screen item in the narration as it appears.\n');
+  // V4: a short on-screen title that stays at the top for the whole video (slides videos)
+  c = c.split('"summary":"1-2 plain sentences: what the viewer learns",').join('"summary":"1-2 plain sentences: what the viewer learns","screenTitle":"max 6 words, shown at the top of the screen for the whole video so a viewer who joins late knows what this is (e.g. How UPI moves your money). Not a copy of the hook.",');
   n.parameters.jsCode = c;
 }
 
@@ -623,6 +635,7 @@ const cfg = { ...base,
   palette: show.style === 'story' ? (show.palette || '') : '',
   mood: show.mood || '',
   look: show.style === 'slides' ? (show.look || 'classic') : '',
+  presenter: show.style === 'slides' ? (show.presenter ?? base.presenter ?? '') : '',
   voice: base.voiceFixed || !voices.length ? base.voice : voices[(Number(show.voiceSlot) || 0) % voices.length],
   scriptPrompt: prompt
 };
@@ -654,8 +667,12 @@ const system = 'You are the retention editor of a faceless YouTube Shorts channe
   '\\nMake the SMALLEST edits that fix real problems: rewrite a scene\\'s narration (and heading if needed), or cut a scene. ' +
   'Never add facts, numbers or names that are not already in the draft. Keep the key word of every on-screen item in its narration (visuals appear when their words are spoken). ' +
   'Keep each narration as long as it was or shorter. Never cut scene 0 or the last scene.\\n' +
-  'Return ONLY JSON: {"score": <1-10>, "problems": ["max 12 words each"], "edits": [{"scene": <index>, "narration": "...", "heading": "optional"}], "cut": [<index>]}. With a score of 8 or more, return empty edits and cut.';
-const user = 'DRAFT:\\n' + scenes.map((s, i) => JSON.stringify({ scene: i, type: s.type, heading: s.heading, text: s.text, narration: s.narration })).join('\\n');
+  (cfg.presenter === 'auto' ? '\\nALSO decide if this video gets Bit, the channel\\'s friendly pixel-art robot host: it stands beside the captions, talks along, waves, points at each new card and gives a thumbs up. ' +
+    'YES when the video walks through a process, a system or a concept step by step and a guide helps the viewer follow, or when a dense topic needs a friendly face. ' +
+    'NO when the screen is already busy (dense code, many numbers at once), for serious or tragic events (outages that hurt people, layoffs, breaches with victims), for news, or when the tone is tense or eerie. Judge the content, not the topic name.\\n' : '') +
+  'Return ONLY JSON: {"score": <1-10>, "problems": ["max 12 words each"], "edits": [{"scene": <index>, "narration": "...", "heading": "optional"}], "cut": [<index>]' +
+  (cfg.presenter === 'auto' ? ', "presenter": true|false, "presenterWhy": "max 10 words"' : '') + '}. With a score of 8 or more, return empty edits and cut.';
+const user = (cfg.look ? 'LOOK: ' + cfg.look + (cfg.show ? ', SHOW: ' + cfg.show.name : '') + '\\n' : '') + 'DRAFT:\\n' + scenes.map((s, i) => JSON.stringify({ scene: i, type: s.type, heading: s.heading, text: s.text, narration: s.narration })).join('\\n');
 return [{ json: { criticRequest: cfg.critic === false || !scenes.length
   ? { model, max_tokens: 1, messages: [] }    // off: fails fast, "Apply Critic" keeps the draft
   : { model, max_tokens: 6000, ...noThinking(model), system, messages: [{ role: 'user', content: user }] } } }];`);
@@ -667,6 +684,14 @@ const o = readJson($input.first().json);
 const scenes = ((P.script && P.script.scenes) || []).map(s => ({ ...s }));
 let hooks = (P.hooks || []).map(h => ({ ...h }));
 const critic = { score: o && Number(o.score) || null, problems: (o && Array.isArray(o.problems) ? o.problems : []).map(x => String(x).slice(0, 90)).slice(0, 6), edits: 0, cut: 0 };
+// Presenter (Bit), decided from the content. 'auto': the critic's call; no answer: a simple rule (walkthrough looks, enough scenes, no code).
+const cfgP = $('Apply Show').first().json.cfg;
+const ruleP = ['flowmap', 'iso', 'blueprint'].includes(cfgP.look) && scenes.length >= 6 && !scenes.some(s => s.type === 'code' || s.type === 'terminal');
+const presenter = !cfgP.look ? { on: false, why: '' }
+  : cfgP.presenter === 'bit' ? { on: true, why: 'always on (settings)' }
+  : cfgP.presenter !== 'auto' ? { on: false, why: 'off (settings)' }
+  : o && typeof o.presenter === 'boolean' ? { on: o.presenter, why: String(o.presenterWhy || '').replace(/[<>]/g, '').slice(0, 80) || (o.presenter ? 'helps this one' : 'not needed') }
+  : { on: ruleP, why: 'rule: ' + (ruleP ? 'step-by-step look' : 'not a walkthrough') };
 if (o && Number(o.score) < 8) {
   for (const e of Array.isArray(o.edits) ? o.edits : []) {
     const s = scenes[e && e.scene];
@@ -682,7 +707,7 @@ if (o && Number(o.score) < 8) {
 const content = String(P.factRequest.messages[0].content);
 const head = content.slice(0, content.indexOf('\\n\\nHOOK OPTIONS:\\n'));
 const factUser = head + '\\n\\nHOOK OPTIONS:\\n' + JSON.stringify(hooks) + '\\n\\nSCRIPT:\\n' + JSON.stringify(scenes.slice(1));
-return [{ json: { ...P, hooks, script: { ...P.script, scenes }, critic, factRequest: { ...P.factRequest, messages: [{ role: 'user', content: factUser }] } } }];`);
+return [{ json: { ...P, hooks, script: { ...P.script, scenes }, critic, presenter, factRequest: { ...P.factRequest, messages: [{ role: 'user', content: factUser }] } } }];`);
 wf.connections['Parse Script'].main = [[]];
 link('Parse Script', 'Build Critic Request');
 link('Build Critic Request', 'LLM: Script Critic');
@@ -703,10 +728,10 @@ link('Apply Critic', 'LLM: Fact-check');
   for (const n of wf.nodes) if (after.has(n.name) && new RegExp(`\\$\\('(${PICK}|Parse Pick & Fetch Article)'\\)`).test(J(n.parameters))) throw new Error(n.name + ' still reads ' + PICK + ' or Parse Pick directly');
 }
 // story world light from the show; music mood; the show's hashtag
-swap('Send for Approval', [["question: fc.question || '',", "question: fc.question || '', show: (() => { const x = $('Apply Show').first().json.cfg.show; return x ? x.name + (x.why ? ' (' + x.why + ')' : '') : ''; })(), critic: $('Apply Critic').first().json.critic || null,"]], 'jsonBody');
+swap('Send for Approval', [["question: fc.question || '',", "question: fc.question || '', show: (() => { const x = $('Apply Show').first().json.cfg.show; return x ? x.name + (x.why ? ' (' + x.why + ')' : '') : ''; })(), critic: $('Apply Critic').first().json.critic || null, presenter: $('Apply Critic').first().json.presenter || null,"]], 'jsonBody');
 swap('Build Story Request', [["const user = 'TITLE: '", "const user = (cfg.palette ? 'PALETTE: use \"' + cfg.palette + '\" (chosen by the show).\\n' : '') + 'TITLE: '"]]);
 swap('Apply Story Plan', [["    if (plan && !Array.isArray(plan.scenes)) { plan = null; error = 'the story plan had no scenes'; }", "    if (plan && !Array.isArray(plan.scenes)) { plan = null; error = 'the story plan had no scenes'; }\n    if (plan && cfg.palette) plan.palette = cfg.palette;   // the show's look wins"]]);
-swap('Render Video (Remotion)', [['...(cfg.rate ? { rate: cfg.rate } : {}) },', '...(cfg.rate ? { rate: cfg.rate } : {}), ...(cfg.mood ? { mood: cfg.mood } : {}), ...(cfg.look ? { look: cfg.look } : {}) },']], 'jsonBody');
+swap('Render Video (Remotion)', [['...(cfg.rate ? { rate: cfg.rate } : {}) },', '...(cfg.rate ? { rate: cfg.rate } : {}), ...(cfg.mood ? { mood: cfg.mood } : {}), ...(cfg.look ? { look: cfg.look } : {}), ...(cfg.screenTitle === false ? { screenTitle: \'\' } : {}), ...((() => { try { return $(\'Apply Critic\').first().json.presenter.on; } catch (e) { return cfg.presenter === \'bit\'; } })() ? { presenter: \'bit\' } : {}) },']], 'jsonBody');
 swap('Apply Fact-check', [["(base.hashtags || []).slice(0, 1), cat[0], ", "(base.hashtags || []).slice(0, 1), cat[0], ...(cfg.show && cfg.show.hashtag ? [cfg.show.hashtag] : []), "]]);
 note('Note: shows', [dx + 200, dy - 330], 760, 280, '## Shows\n**Creative Director** (Haiku) picks the show for this topic: Guess the Output, What Really Happens, Explained in 40 Seconds, Interview Trap, X vs Y, Tech Disasters, By the Numbers, Myth Busted. Never one of the last `avoidLast`.\n\n**Apply Show** puts the show\'s structure into the script prompt and its length, look, narrator and music into the settings every later node reads. Edit shows in `channels/shows.json`.');
 note('Note: critic', [cx + 200, cy - 330], 760, 240, '## Script critic\nA retention editor (Sonnet) scores the draft 1-10. Below 8 it rewrites lines or cuts filler scenes (never adds facts). The fact-check then checks the result. Off: `critic: false` in **Settings: Tech**.');
@@ -812,6 +837,9 @@ return [{ json: { text: b.showReport } }];`);
   link('Show Report Due?', 'Telegram: Show Report');
   note('Note: show learning', [rx - 40, ry + 380], 760, 260, '## Shows learn from viewers\\n**Build Insights** scores each show against the channel (1.0 = median; 60% average % watched, 40% views) and writes a **Shows** table next to the Stats tab. The **Creative Director** prefers strong shows when two fit, lets weak ones (below ' + L.restBelow + ') rest ' + L.restDays + ' days before one more try, and gives new shows ' + L.minVideos + ' videos first. Telegram gets a report every ' + L.reportDay + '. Tune it in `channels/shows.json` -> `learning`.');
 }
+
+// ---- Growth phases A-E (channels/growth.json): competitor research, proven topics, lessons, Instagram kit, comment replies
+addGrowth({ROOT, wf, node, swap, add, code, link, note, llmNode, roomAfter, J, NO_THINKING, READ_JSON, SHOWS});
 
 // ---- new ids: importing this can never overwrite another workflow's nodes
 const uid = (s) => { const h = crypto.createHash('sha256').update('all-in-one:' + s).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; };
