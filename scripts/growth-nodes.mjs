@@ -901,8 +901,9 @@ return items.length ? [{ json: { items } }] : [];`);
   swap('Prepare Stats', [["'!A1:Q${rows.length}`", "'!A1:R${rows.length}`"]]);
   swap('Build Insights', [["lookStats[lk] = { n, score:", "const sh = xs.reduce((a, v) => a + (v.shares || 0), 0), vw = xs.reduce((a, v) => a + v.views, 0);\n  lookStats[lk] = { sharesPer1k: vw ? Math.round(sh / vw * 10000) / 10 : 0, n, score:"],
     ["const looksTable = [['Look', 'Videos', 'Avg % watched', 'Median views', 'Score', 'Status', 'Best show', 'Last video', 'Updated'],\n  ...lookRank.map(([lk, x]) => [lk, x.n, x.n ? x.pct : '', x.n ? x.views : '', x.score ?? '', x.status, x.best, x.last, updated])];",
-     "const looksTable = [['Look', 'Videos', 'Avg % watched', 'Median views', 'Score', 'Status', 'Best show', 'Last video', 'Updated', 'Shares / 1k views'],\n  ...lookRank.map(([lk, x]) => [lk, x.n, x.n ? x.pct : '', x.n ? x.views : '', x.score ?? '', x.status, x.best, x.last, updated, x.n ? x.sharesPer1k : ''])];"]]);
-  swap('Prepare Stats', [["'!AC1:AK\" + looks.length", "'!AC1:AL\" + looks.length"]]);
+     "const looksTable = [['Look', 'Videos', 'Avg % watched', 'Median views', 'Score', 'Status', 'Best show', 'Last video', 'Shares / 1k views'],\n  ...lookRank.map(([lk, x]) => [lk, x.n, x.n ? x.pct : '', x.n ? x.views : '', x.score ?? '', x.status, x.best, x.last, x.n ? x.sharesPer1k : ''])];"]]);
+  // a new sheet tab has 27 columns (to AA), so the per-look table sits under the per-show table, not at AC-AL
+  swap('Prepare Stats', [["\"'!AC1:AK\" + looks.length", "\"'!S\" + (shows.length + 3) + \":AA\" + (shows.length + 2 + looks.length)"]]);
 
   // (a) Apply Frame Review -> Plan Fix -> Fix Needed? -> LLM: Fix Text -> Apply Fix -> Re-render? -> Re-render (Remotion) -> Send for Approval
   //     (no fixable issue, no answer or nothing changed: straight to Send for Approval)
